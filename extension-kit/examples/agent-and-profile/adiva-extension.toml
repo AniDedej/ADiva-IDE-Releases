@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: MIT-0
+[extension]
+id = "com.example.goose"
+name = "goose"
+version = "0.1.0"
+publisher = "Example"
+description = "The goose agent, and a profile for reviews that changes nothing."
+
+[[contributes.agents]]
+id = "goose"
+name = "goose"
+command = "goose"
+args = ["acp"]
+install_hint = "Install goose and choose a model with `goose configure`: https://goose-docs.ai"
+
+[[contributes.agent_profiles]]
+id = "careful-reviewer"
+name = "Careful reviewer"
+description = "Reads a change and reports problems. Changes nothing."
+instructions = '''
+Review the change. Report only problems you can point to: the file, the line,
+what goes wrong and when. Say so when you find none.
+'''
+read_only = true
+max_runtime_secs = 1800

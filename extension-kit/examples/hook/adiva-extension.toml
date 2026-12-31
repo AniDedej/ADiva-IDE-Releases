@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: MIT-0
+[extension]
+id = "com.example.toml-check"
+name = "TOML check"
+version = "0.1.0"
+publisher = "Example"
+description = "Tells an agent when a TOML file it wrote is not valid. Needs Python 3.11."
+min_adiva_version = "1.6.0"
+
+[[contributes.hooks]]
+event = "after_tool"
+label = "toml"
+program = "python3"
+args = ["${extension}/check_toml.py", "${file}"]
+tools = ["edit_file", "write_file"]
+languages = ["toml"]
+timeout_secs = 10
+feedback = true
+
+[contributes.hooks.windows]
+program = "python"

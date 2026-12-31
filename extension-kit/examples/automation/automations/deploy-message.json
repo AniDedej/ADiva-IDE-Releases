@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "automations": [
+    {
+      "id": "deploy-message",
+      "name": "Say when a deploy ends",
+      "when": {
+        "type": "extension_event",
+        "extension": "com.example.deploy",
+        "name": "deployed"
+      },
+      "do": [
+        {
+          "type": "notify",
+          "message": "Deployed to {{event.payload.target}}: {{event.payload.ok}}"
+        }
+      ]
+    }
+  ]
+}

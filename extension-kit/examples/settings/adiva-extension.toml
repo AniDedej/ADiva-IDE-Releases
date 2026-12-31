@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: MIT-0
+[extension]
+id = "com.example.long-lines"
+name = "Long lines"
+version = "0.1.0"
+publisher = "Example"
+description = "Gives agents a tool that finds lines that are too long. How long that is, the user chooses. Needs Python 3."
+
+[[contributes.settings]]
+key = "max_length"
+type = "integer"
+default = 100
+min = 40
+max = 400
+title = "%max_length%"
+description = "%max_length.about%"
+agents = "ask"
+
+[[contributes.agent_tools]]
+name = "long_lines"
+description = "Lists the lines of a file that are longer than the user allows, each with its number and length."
+kind = "read"
+program = "python3"
+args = ["${extension}/long_lines.py", "--max=${setting:max_length}", "${arg:path}"]
+timeout_secs = 20
+
+[contributes.agent_tools.windows]
+program = "python"
+
+[contributes.agent_tools.input_schema]
+type = "object"
+required = ["path"]
+additionalProperties = false
+
+[contributes.agent_tools.input_schema.properties.path]
+type = "string"
+description = "The file, relative to the project"

@@ -1,0 +1,29 @@
+[package]
+name = "adiva-extension"
+description = "Write the program of an ADiva extension: windows, commands, notices and state, over stdin and stdout."
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+license = "MIT-0"
+repository = "https://github.com/AniDedej/ADiva-IDE-Releases"
+publish = false
+
+# Everything is written out here, not taken from ADiva's workspace: this folder
+# is published on its own.
+[dependencies]
+schemars = { version = "1", optional = true }
+serde = { version = "1", features = ["derive"] }
+# raw_value: a message is looked at before its content is read.
+serde_json = { version = "1", features = ["raw_value"] }
+
+[features]
+# The messages as a JSON schema, for ADiva's own documentation.
+schema = ["dep:schemars"]
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+dbg_macro = "warn"
+todo = "warn"

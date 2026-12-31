@@ -1,0 +1,23 @@
+[package]
+name = "word-count"
+description = "Counts the words in a project file, as a command of ADiva IDE."
+version = "0.1.0"
+edition = "2024"
+license = "MIT-0"
+publish = false
+
+# Built on its own for a WebAssembly target.
+[workspace]
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+wit-bindgen = { version = "0.63", default-features = false, features = ["macros", "realloc"] }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

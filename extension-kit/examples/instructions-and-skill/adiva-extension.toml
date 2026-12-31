@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: MIT-0
+[extension]
+id = "com.example.changelog"
+name = "Changelog"
+version = "0.1.0"
+publisher = "Example"
+description = "Agents keep CHANGELOG.md up to date."
+min_adiva_version = "1.6.0"
+
+[[contributes.instructions]]
+id = "changelog"
+text = "When a change is visible to users, add it to CHANGELOG.md. Use the changelog skill for the format."
+roles = ["worker"]
+
+[[contributes.skills]]
+path = "skills/changelog"

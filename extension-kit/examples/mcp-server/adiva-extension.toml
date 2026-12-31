@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: MIT-0
+[extension]
+id = "com.example.http-status"
+name = "HTTP status codes"
+version = "0.1.0"
+publisher = "Example"
+description = "An MCP server with one tool: what an HTTP status code means. Needs Python 3."
+
+[[contributes.mcp_servers]]
+id = "http-status"
+name = "HTTP status codes"
+command = "python3"
+args = ["${extension}/http_status.py"]
+
+[contributes.mcp_servers.windows]
+command = "python"

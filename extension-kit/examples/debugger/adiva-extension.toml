@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: MIT-0
+[extension]
+id = "com.example.zig-debug"
+name = "Zig debugging"
+version = "0.1.0"
+publisher = "Example"
+description = "Debugs Zig programs with lldb-dap, and adds the tasks of zig build."
+
+[[contributes.debug_adapters]]
+name = "zig-lldb"
+program = "lldb-dap"
+languages = ["zig"]
+
+# On macOS lldb-dap comes with Xcode's command line tools.
+[contributes.debug_adapters.macos]
+program = "xcrun"
+args = ["lldb-dap"]
+
+[contributes.debug_adapters.launch]
+projects = ["build.zig"]
+name = "Debug (zig build)"
+request = "launch"
+program = "${workspaceFolder}/zig-out/bin/app"
+args = []
+cwd = "${workspaceFolder}"
+
+[[contributes.project_detection]]
+id = "zig"
+name = "Zig (zig build)"
+files = ["build.zig"]
+
+[[contributes.project_detection.tasks]]
+label = "zig build"
+group = "build"
+program = "zig"
+args = ["build"]
+problem_matcher = "gcc"
+
+[[contributes.project_detection.tasks]]
+label = "zig build test"
+group = "test"
+program = "zig"
+args = ["build", "test"]
+problem_matcher = "gcc"
+depends_on = ["zig build"]

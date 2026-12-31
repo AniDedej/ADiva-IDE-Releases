@@ -1,0 +1,158 @@
+# SPDX-License-Identifier: MIT-0
+[extension]
+id = "com.example.board"
+name = "Board"
+version = "0.1.0"
+publisher = "Example"
+description = "Boards that are only simulated: run and debug a small program on one, press its button, and let agents do the same. Needs Python 3.11."
+min_adiva_version = "1.6.0"
+
+# The folder is named, so ADiva checks every file in it for changes. Python runs
+# its `__main__.py`.
+[program]
+run = "python3"
+args = ["-B", "${extension}/program"]
+protocol = 1
+
+[program.windows]
+run = "python"
+
+# A folder with one of these files is a project for boards. The program starts
+# when it is opened.
+[[contributes.project_detection]]
+id = "board"
+name = "Board"
+files = ["*.board"]
+toolchains = ["board-tools"]
+
+[[contributes.settings]]
+key = "step_ms"
+type = "integer"
+default = 200
+min = 10
+max = 5000
+title = "%step_ms%"
+description = "%step_ms.about%"
+agents = "yes"
+
+[[contributes.settings]]
+key = "first_program"
+type = "file"
+title = "%first_program%"
+description = "%first_program.about%"
+check = true
+
+# Agents see the same with the tool `board`.
+[[contributes.views]]
+id = "board"
+place = "right"
+title = "%board%"
+icon = "cpu"
+offered = ["project:board", "run_type:board"]
+agents = "tool:board"
+
+[[contributes.views]]
+id = "boards"
+place = "settings"
+title = "%boards%"
+icon = "cpu"
+agents = "read"
+
+[[contributes.views]]
+id = "board-form"
+place = "dialog"
+title = "%new_board%"
+icon = "plus"
+agents = "none"
+
+[[contributes.commands]]
+id = "new-board"
+title = "%new_board%"
+icon = "plus"
+
+[[contributes.commands]]
+id = "press"
+title = "%press%"
+icon = "circle-dot"
+keys = "alt-shift-f7"
+place = ["palette", "run_toolbar"]
+when = ["trusted", "state:runs"]
+
+[[contributes.commands]]
+id = "attach-debugger"
+title = "%attach%"
+icon = "plug"
+when = ["trusted", "state:can_attach"]
+
+[[contributes.run_types]]
+name = "board"
+title = "%board%"
+targets = true
+engine = "dap"
+fields = [
+    { key = "program", type = "string", title = "%program%", placeholder = "hello.board", required = true, when = { request = "launch" } },
+]
+
+# What agents' programs find where they expect the real board. 7077 is where that
+# would listen.
+[[contributes.guards]]
+id = "port"
+port = "BOARD_PORT"
+host = "BOARD_HOST"
+socket = "BOARD_SOCKET"
+refused_ports = ["7077"]
+
+[[contributes.agent_tools]]
+name = "board"
+description = "A simulated board that runs the project's `.board` files. `run` starts `program` and waits for its end. `screen` is a picture of the board, `log` what the program printed, `press` presses its button, `stop` ends the program and gives the board back, `erase` empties the board."
+in = "program"
+uses = "devices"
+offered = ["project:board", "run_type:board"]
+looks = { action = ["status", "screen", "log"] }
+
+[contributes.agent_tools.input_schema]
+type = "object"
+required = ["action"]
+additionalProperties = false
+
+[contributes.agent_tools.input_schema.properties]
+action = { type = "string", enum = ["status", "screen", "log", "run", "press", "stop", "erase"] }
+program = { type = "string", description = "For `run`: the file, relative to the project" }
+
+# Ninja stands in for the tools of a real board.
+[[contributes.toolchains]]
+id = "board-tools"
+name = "Board tools"
+version = "1.13.2"
+homepage = "https://ninja-build.org"
+licence = { spdx = "Apache-2.0", url = "https://github.com/ninja-build/ninja/blob/master/COPYING" }
+provides = ["ninja"]
+
+[contributes.toolchains.platforms.linux-x86_64]
+url = "https://github.com/ninja-build/ninja/releases/download/v1.13.2/ninja-linux.zip"
+sha256 = "5749cbc4e668273514150a80e387a957f933c6ed3f5f11e03fb30955e2bbead6"
+size = 134040
+archive = "zip"
+bin = ["."]
+
+[contributes.toolchains.platforms.windows-x86_64]
+url = "https://github.com/ninja-build/ninja/releases/download/v1.13.2/ninja-win.zip"
+sha256 = "07fc8261b42b20e71d1720b39068c2e14ffcee6396b76fb7a795fb460b78dc65"
+size = 291570
+archive = "zip"
+bin = ["."]
+
+[contributes.toolchains.platforms.macos-aarch64]
+url = "https://github.com/ninja-build/ninja/releases/download/v1.13.2/ninja-mac.zip"
+sha256 = "c99048673aa765960a99cf10c6ddb9f1fad506099ff0a0e137ad8960a88f321b"
+size = 314051
+archive = "zip"
+bin = ["."]
+
+[contributes.toolchains.detect]
+env = ["BOARD_TOOLS"]
+linux = ["~/board-tools"]
+windows = ["%LOCALAPPDATA%/board-tools"]
+macos = ["~/board-tools"]
+needs = ["bin"]
+sets = "BOARD_TOOLS"

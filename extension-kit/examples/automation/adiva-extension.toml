@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: MIT-0
+[extension]
+id = "com.example.deploy"
+name = "Deploy messages"
+version = "0.1.0"
+publisher = "Example"
+description = "An event that a deploy script sends, and an automation that shows it."
+min_adiva_version = "1.6.0"
+
+[[contributes.automation_events]]
+name = "deployed"
+description = "The deploy script finished."
+fields = [
+    { name = "target", type = "string" },
+    { name = "ok", type = "bool" },
+]
+
+[[contributes.automation_templates]]
+id = "deploy-message"
+title = "Say when a deploy ends"
+description = "Shows a notification for each deploy."
+file = "automations/deploy-message.json"

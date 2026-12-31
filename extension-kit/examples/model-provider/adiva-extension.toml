@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: MIT-0
+[extension]
+id = "com.example.models"
+name = "Example models"
+version = "0.1.0"
+publisher = "Example"
+description = "A service with an OpenAI-compatible API, and a server on this computer."
+
+[[contributes.model_providers]]
+id = "example"
+name = "Example"
+kind = "openai"
+base_url = "https://api.example.com/v1"
+needs_key = true
+
+[[contributes.model_providers.models]]
+id = "example-large"
+name = "Example Large"
+context_window = 128000
+max_output_tokens = 8192
+tools = true
+price = { input = 1.0, output = 4.0 }
+
+[[contributes.model_providers]]
+id = "my-server"
+name = "My server"
+kind = "openai"
+base_url = "http://localhost:8080/v1"
+local = true
+
+[[contributes.model_providers.models]]
+id = "my-model"
+context_window = 32768

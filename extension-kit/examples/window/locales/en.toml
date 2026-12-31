@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: MIT-0
+files = "Log files"
+look = "Look for log files again"
+lines = "Lines to show"
+"lines.about" = "The last ones of a file."

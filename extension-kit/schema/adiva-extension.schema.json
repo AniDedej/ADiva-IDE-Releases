@@ -1,0 +1,5140 @@
+{
+  "$id": "https://raw.githubusercontent.com/AniDedej/ADiva-IDE-Releases/main/extension-kit/schema/adiva-extension.schema.json",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "description": "The file `adiva-extension.toml`.",
+  "properties": {
+    "contributes": {
+      "additionalProperties": false,
+      "description": "What it adds to ADiva.",
+      "properties": {
+        "agent_profiles": {
+          "description": "Roles for agents.",
+          "items": {
+            "additionalProperties": false,
+            "description": "A role an agent can take for a task.",
+            "properties": {
+              "agent": {
+                "description": "The id of the agent it prefers.",
+                "examples": [
+                  "adiva"
+                ],
+                "type": "string"
+              },
+              "description": {
+                "default": "",
+                "description": "What the role is for.",
+                "examples": [
+                  "Reviews Zig code."
+                ],
+                "maxLength": 300,
+                "type": "string"
+              },
+              "id": {
+                "description": "The profile's id.",
+                "examples": [
+                  "zig-reviewer"
+                ],
+                "maxLength": 64,
+                "pattern": "^[a-z0-9][a-z0-9._+-]{0,63}$",
+                "type": "string"
+              },
+              "instructions": {
+                "description": "What the agent is told.",
+                "examples": [
+                  "Review the change."
+                ],
+                "maxLength": 20000,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "max_concurrent_children": {
+                "default": 0,
+                "description": "The agents that the runs of one task may start, when that is fewer than Settings allow; 0 sets no limit of its own.",
+                "examples": [
+                  2
+                ],
+                "maximum": 16,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "max_runtime_secs": {
+                "description": "Stop a run after this many seconds.",
+                "examples": [
+                  1800
+                ],
+                "minimum": 0,
+                "type": "integer"
+              },
+              "name": {
+                "description": "The name shown to people.",
+                "examples": [
+                  "Zig reviewer"
+                ],
+                "maxLength": 64,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "policy": {
+                "additionalProperties": false,
+                "description": "Exact permissions, in place of `read_only`.",
+                "properties": {
+                  "ask": {
+                    "default": [],
+                    "description": "What its agents always ask the user for.",
+                    "examples": [
+                      [
+                        "execute_arbitrary"
+                      ]
+                    ],
+                    "items": {
+                      "enum": [
+                        "read_project",
+                        "write_worktree",
+                        "delete_files",
+                        "execute_arbitrary",
+                        "install_dependencies",
+                        "network",
+                        "modify_git_history",
+                        "push_git",
+                        "flagged_commands",
+                        "read_outside_project",
+                        "write_outside_project",
+                        "use_mcp",
+                        "spend",
+                        "integrate",
+                        "run_project_tasks",
+                        "manage_tasks",
+                        "execute_configured",
+                        "secrets",
+                        "run_automations",
+                        "manage_automations",
+                        "use_devices",
+                        "change_settings",
+                        "read_terminals"
+                      ],
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "deny": {
+                    "default": [],
+                    "description": "What its agents are refused.",
+                    "examples": [
+                      [
+                        "network"
+                      ]
+                    ],
+                    "items": {
+                      "enum": [
+                        "read_project",
+                        "write_worktree",
+                        "delete_files",
+                        "execute_arbitrary",
+                        "install_dependencies",
+                        "network",
+                        "modify_git_history",
+                        "push_git",
+                        "flagged_commands",
+                        "read_outside_project",
+                        "write_outside_project",
+                        "use_mcp",
+                        "spend",
+                        "integrate",
+                        "run_project_tasks",
+                        "manage_tasks",
+                        "execute_configured",
+                        "secrets",
+                        "run_automations",
+                        "manage_automations",
+                        "use_devices",
+                        "change_settings",
+                        "read_terminals"
+                      ],
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "effort": {
+                    "description": "How long ADiva Agent thinks in this role.",
+                    "enum": [
+                      "low",
+                      "medium",
+                      "high",
+                      "xhigh",
+                      "max"
+                    ],
+                    "examples": [
+                      "high"
+                    ],
+                    "type": "string"
+                  },
+                  "model": {
+                    "description": "The model of ADiva Agent in this role.",
+                    "examples": [
+                      "anthropic/claude-sonnet-4-6"
+                    ],
+                    "pattern": "^[^/]*[^/\\s][^/]*/[\\s\\S]*\\S",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "read_only": {
+                "default": false,
+                "description": "The agent may not change files, install packages or change Git's history.",
+                "examples": [
+                  true
+                ],
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "instructions"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "agent_tools": {
+          "description": "Tools ADiva Agent can call.",
+          "items": {
+            "additionalProperties": false,
+            "allOf": [
+              {
+                "oneOf": [
+                  {
+                    "required": [
+                      "program"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "wasm_command"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "in"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "description": "A tool that agents can call.",
+            "properties": {
+              "args": {
+                "default": [],
+                "description": "Its arguments. `${arg:NAME}` is the model's argument, `${workspaceFolder}` the folder the agent works in.",
+                "examples": [
+                  [
+                    "${extension}/tool.py",
+                    "${arg:path}"
+                  ]
+                ],
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "description": {
+                "description": "What it does, for the model.",
+                "examples": [
+                  "Counts rows."
+                ],
+                "maxLength": 800,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "in": {
+                "description": "The extension's own program answers it, so it needs `[program]`. ADiva asks for a plan before each call.",
+                "enum": [
+                  "program"
+                ],
+                "examples": [
+                  "program"
+                ],
+                "type": "string"
+              },
+              "input_schema": {
+                "description": "A JSON Schema of the arguments, with `type = \"object\"`.",
+                "examples": [
+                  {
+                    "properties": {
+                      "path": {
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  }
+                ],
+                "type": "object"
+              },
+              "kind": {
+                "description": "How ADiva treats a call. `read` and `search` run without asking, `edit` is treated as a change of a file, `execute` as a command. With `in` only `execute`.",
+                "enum": [
+                  "read",
+                  "search",
+                  "edit",
+                  "execute"
+                ],
+                "examples": [
+                  "execute"
+                ],
+                "type": "string"
+              },
+              "linux": {
+                "additionalProperties": false,
+                "description": "What is different on this system.",
+                "properties": {
+                  "args": {
+                    "description": "All its arguments on this system.",
+                    "examples": [
+                      [
+                        "--check"
+                      ]
+                    ],
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "program": {
+                    "description": "The program on this system.",
+                    "examples": [
+                      "tool.exe"
+                    ],
+                    "pattern": "\\S",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "looks": {
+                "description": "Only with `in`: the calls that change nothing, so that they go through without a question. A call is one of them when each of these arguments has one of its values.",
+                "examples": [
+                  {
+                    "path": [
+                      "a",
+                      "b"
+                    ]
+                  }
+                ],
+                "type": "object"
+              },
+              "macos": {
+                "additionalProperties": false,
+                "description": "What is different on this system.",
+                "properties": {
+                  "args": {
+                    "description": "All its arguments on this system.",
+                    "examples": [
+                      [
+                        "--check"
+                      ]
+                    ],
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "program": {
+                    "description": "The program on this system.",
+                    "examples": [
+                      "tool.exe"
+                    ],
+                    "pattern": "\\S",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "name": {
+                "description": "The name the model calls: `a-z`, `0-9` and `_`. Not the name of one of ADiva's own tools, and not starting with `mcp__`.",
+                "examples": [
+                  "csv_summary"
+                ],
+                "maxLength": 64,
+                "pattern": "^[a-z][a-z0-9_]{0,63}$",
+                "type": "string"
+              },
+              "offered": {
+                "default": [],
+                "description": "Agents have it in a project for which one of these is so: `project:` or `run_type:`. In every project when the list is empty.",
+                "examples": [
+                  [
+                    "project:board"
+                  ]
+                ],
+                "items": {
+                  "pattern": "^(not:)?(trusted|(project|run_type):[a-z0-9][a-z0-9._+-]{0,63}|state:[a-z][a-z0-9_]{0,63})$",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "program": {
+                "description": "A program on `PATH`, an absolute path, or a file of the extension: `${extension}/bin/tool`.",
+                "examples": [
+                  "python3"
+                ],
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "timeout_secs": {
+                "default": 30,
+                "description": "It is stopped after this many seconds. Not with `in`.",
+                "examples": [
+                  20
+                ],
+                "maximum": 300,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "uses": {
+                "description": "Only with `in`: the permission an agent needs for it besides the level of its commands.",
+                "enum": [
+                  "devices"
+                ],
+                "examples": [
+                  "devices"
+                ],
+                "type": "string"
+              },
+              "wasm_command": {
+                "description": "The `id` of one of the extension's commands. It gets the model's arguments as JSON.",
+                "examples": [
+                  "count-words"
+                ],
+                "maxLength": 64,
+                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+                "type": "string"
+              },
+              "windows": {
+                "additionalProperties": false,
+                "description": "What is different on this system.",
+                "properties": {
+                  "args": {
+                    "description": "All its arguments on this system.",
+                    "examples": [
+                      [
+                        "--check"
+                      ]
+                    ],
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "program": {
+                    "description": "The program on this system.",
+                    "examples": [
+                      "tool.exe"
+                    ],
+                    "pattern": "\\S",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "required": [
+              "name",
+              "description"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "agents": {
+          "description": "External agents that speak ACP.",
+          "items": {
+            "additionalProperties": false,
+            "description": "An external agent that speaks the Agent Client Protocol (ACP) over standard input and output.",
+            "properties": {
+              "args": {
+                "default": [],
+                "description": "Its arguments, one per entry. No shell reads them. `${setting:KEY}` is a setting of the extension.",
+                "examples": [
+                  [
+                    "--check"
+                  ]
+                ],
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "command": {
+                "description": "A program on `PATH`, an absolute path, or a file of the extension: `${extension}/bin/tool`.",
+                "examples": [
+                  "my-agent"
+                ],
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "env": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "default": {},
+                "description": "Environment variables to set for the program. ADiva shows them before the user approves the extension. A value can hold `${setting:KEY}`.",
+                "examples": [
+                  {
+                    "TOOL_LOG": "warn"
+                  }
+                ],
+                "type": "object"
+              },
+              "env_passthrough": {
+                "default": [],
+                "description": "Names of the user's own variables the program is given. It gets no others but the basic ones, such as `PATH`. ADiva shows the names before the user approves the extension.",
+                "examples": [
+                  [
+                    "EXAMPLE_TOKEN"
+                  ]
+                ],
+                "items": {
+                  "pattern": "^[^=\\x00]+$",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "id": {
+                "description": "Its id. `adiva`, `claude-code`, `gemini-cli`, `codex` and `opencode` are taken.",
+                "examples": [
+                  "my-agent"
+                ],
+                "maxLength": 64,
+                "pattern": "^[a-z0-9][a-z0-9._+-]{0,63}$",
+                "type": "string"
+              },
+              "install_hint": {
+                "description": "Shown when the program is not installed.",
+                "examples": [
+                  "See https://example.com."
+                ],
+                "maxLength": 300,
+                "type": "string"
+              },
+              "linux": {
+                "additionalProperties": false,
+                "description": "What is different on this system.",
+                "properties": {
+                  "args": {
+                    "description": "All its arguments on this system.",
+                    "examples": [
+                      [
+                        "--check"
+                      ]
+                    ],
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "command": {
+                    "description": "The program on this system.",
+                    "examples": [
+                      "tool.exe"
+                    ],
+                    "pattern": "\\S",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "macos": {
+                "additionalProperties": false,
+                "description": "What is different on this system.",
+                "properties": {
+                  "args": {
+                    "description": "All its arguments on this system.",
+                    "examples": [
+                      [
+                        "--check"
+                      ]
+                    ],
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "command": {
+                    "description": "The program on this system.",
+                    "examples": [
+                      "tool.exe"
+                    ],
+                    "pattern": "\\S",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "name": {
+                "description": "The name shown to people.",
+                "examples": [
+                  "My agent"
+                ],
+                "maxLength": 64,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "windows": {
+                "additionalProperties": false,
+                "description": "What is different on this system.",
+                "properties": {
+                  "args": {
+                    "description": "All its arguments on this system.",
+                    "examples": [
+                      [
+                        "--check"
+                      ]
+                    ],
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "command": {
+                    "description": "The program on this system.",
+                    "examples": [
+                      "tool.exe"
+                    ],
+                    "pattern": "\\S",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "command"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "automation_events": {
+          "description": "Events an automation can wait for.",
+          "items": {
+            "additionalProperties": false,
+            "description": "An event that a program of the extension sends.",
+            "properties": {
+              "description": {
+                "default": "",
+                "description": "When it is sent.",
+                "examples": [
+                  "A build ended."
+                ],
+                "maxLength": 300,
+                "type": "string"
+              },
+              "fields": {
+                "description": "The values it carries.",
+                "items": {
+                  "additionalProperties": false,
+                  "description": "A value of the event. A rule reads it as `{{event.payload.<name>}}`.",
+                  "properties": {
+                    "name": {
+                      "description": "Letters, digits and `_`, not starting with a digit.",
+                      "examples": [
+                        "target"
+                      ],
+                      "maxLength": 64,
+                      "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+                      "type": "string"
+                    },
+                    "type": {
+                      "description": "What it is.",
+                      "enum": [
+                        "string",
+                        "number",
+                        "bool"
+                      ],
+                      "examples": [
+                        "string"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "type"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "name": {
+                "description": "The event's name.",
+                "examples": [
+                  "built"
+                ],
+                "maxLength": 64,
+                "pattern": "^[a-z0-9][a-z0-9._+-]{0,63}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "automation_templates": {
+          "description": "Templates for the Automations window.",
+          "items": {
+            "additionalProperties": false,
+            "description": "A template in the gallery of the Automations window.",
+            "properties": {
+              "description": {
+                "default": "",
+                "description": "What it does.",
+                "examples": [
+                  "Shows a message."
+                ],
+                "maxLength": 500,
+                "type": "string"
+              },
+              "file": {
+                "description": "A rule file, at most 256 KiB, with at least one automation.",
+                "examples": [
+                  "automations/tell-me.json"
+                ],
+                "pattern": "^[^/\\\\:][^\\\\:]*$",
+                "type": "string"
+              },
+              "id": {
+                "description": "The template's id.",
+                "examples": [
+                  "tell-me"
+                ],
+                "maxLength": 64,
+                "pattern": "^[a-z0-9][a-z0-9._+-]{0,63}$",
+                "type": "string"
+              },
+              "title": {
+                "description": "The name shown to people.",
+                "examples": [
+                  "Tell me"
+                ],
+                "maxLength": 100,
+                "pattern": "\\S",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "title",
+              "file"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "commands": {
+          "description": "Commands in the palette, the run toolbar or on keys, at most 50.",
+          "items": {
+            "additionalProperties": false,
+            "description": "A command. It runs in the extension's program or in its WebAssembly component, so it needs `[program]` or `[wasm]`.",
+            "properties": {
+              "icon": {
+                "description": "The name of one of ADiva's icons, or an `.svg` file of the extension of at most 64 KB.",
+                "examples": [
+                  "play"
+                ],
+                "pattern": "^([a-z0-9-]+|[^/\\\\:][^\\\\:]*\\.svg)$",
+                "type": "string"
+              },
+              "id": {
+                "description": "What the program or `run-command` receives.",
+                "examples": [
+                  "count-words"
+                ],
+                "maxLength": 64,
+                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+                "type": "string"
+              },
+              "in": {
+                "description": "Where it runs.",
+                "enum": [
+                  "program",
+                  "wasm"
+                ],
+                "examples": [
+                  "wasm"
+                ],
+                "type": "string"
+              },
+              "keys": {
+                "description": "Its keys, as `keymap.json` writes them: with Ctrl, Alt or Cmd, or an F key. ADiva's own keys and yours win. On Windows none with Ctrl and Alt are given: AltGr types with them.",
+                "examples": [
+                  "alt-shift-f7"
+                ],
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "place": {
+                "default": [
+                  "palette"
+                ],
+                "description": "Where it is offered.",
+                "examples": [
+                  [
+                    "palette",
+                    "run_toolbar"
+                  ]
+                ],
+                "items": {
+                  "enum": [
+                    "palette",
+                    "run_toolbar"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "title": {
+                "description": "Its name, or `%key%` for a text of `locales/`. The palette shows `<extension's name>: <title>`.",
+                "examples": [
+                  "Count words in file"
+                ],
+                "maxLength": 100,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "when": {
+                "default": [],
+                "description": "It is there while all of these are so. `state:<name>` is what the program says with `conditions/set`.",
+                "examples": [
+                  [
+                    "trusted",
+                    "not:state:busy"
+                  ]
+                ],
+                "items": {
+                  "pattern": "^(not:)?(trusted|(project|run_type):[a-z0-9][a-z0-9._+-]{0,63}|state:[a-z][a-z0-9_]{0,63})$",
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "id",
+              "title"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "debug_adapters": {
+          "description": "Debuggers.",
+          "items": {
+            "additionalProperties": false,
+            "allOf": [
+              {
+                "else": {
+                  "required": [
+                    "program"
+                  ]
+                },
+                "if": {
+                  "required": [
+                    "managed"
+                  ]
+                },
+                "then": {
+                  "propertyNames": {
+                    "enum": [
+                      "managed",
+                      "name",
+                      "aliases",
+                      "languages",
+                      "launch"
+                    ]
+                  }
+                }
+              }
+            ],
+            "description": "A debugger that speaks the Debug Adapter Protocol, or one of ADiva's own.",
+            "properties": {
+              "aliases": {
+                "default": [],
+                "description": "Other names for it.",
+                "examples": [
+                  [
+                    "zig-debug"
+                  ]
+                ],
+                "items": {
+                  "maxLength": 64,
+                  "pattern": "^[A-Za-z0-9._-]{1,64}$",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "args": {
+                "default": [],
+                "description": "Its arguments, one per entry. No shell reads them. `${setting:KEY}` is a setting of the extension.",
+                "examples": [
+                  [
+                    "--check"
+                  ]
+                ],
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "env": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "default": {},
+                "description": "Environment variables to set for the program. ADiva shows them before the user approves the extension. A value can hold `${setting:KEY}`.",
+                "examples": [
+                  {
+                    "TOOL_LOG": "warn"
+                  }
+                ],
+                "type": "object"
+              },
+              "languages": {
+                "default": [],
+                "description": "The languages it debugs.",
+                "examples": [
+                  [
+                    "zig"
+                  ]
+                ],
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "launch": {
+                "additionalProperties": true,
+                "description": "A configuration it offers to projects.",
+                "properties": {
+                  "name": {
+                    "description": "The configuration's name.",
+                    "examples": [
+                      "Debug (zig build)"
+                    ],
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  "projects": {
+                    "description": "Offer it in folders with one of these files at the top.",
+                    "examples": [
+                      [
+                        "build.zig"
+                      ]
+                    ],
+                    "items": {
+                      "pattern": "^(\\*\\.)?[^/\\\\:*?]+$",
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "projects",
+                  "name"
+                ],
+                "type": "object"
+              },
+              "linux": {
+                "additionalProperties": false,
+                "description": "What is different on this system.",
+                "properties": {
+                  "args": {
+                    "description": "All its arguments on this system.",
+                    "examples": [
+                      [
+                        "--check"
+                      ]
+                    ],
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "program": {
+                    "description": "The program on this system.",
+                    "examples": [
+                      "tool.exe"
+                    ],
+                    "pattern": "\\S",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "macos": {
+                "additionalProperties": false,
+                "description": "What is different on this system.",
+                "properties": {
+                  "args": {
+                    "description": "All its arguments on this system.",
+                    "examples": [
+                      [
+                        "--check"
+                      ]
+                    ],
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "program": {
+                    "description": "The program on this system.",
+                    "examples": [
+                      "tool.exe"
+                    ],
+                    "pattern": "\\S",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "managed": {
+                "description": "A debugger that ADiva starts itself, in place of a `program`. Beside it only `name`, `aliases`, `languages` and `launch` may be there, with the names that it has in `launch.json`.",
+                "enum": [
+                  "js-debug",
+                  "java",
+                  "jvm"
+                ],
+                "examples": [
+                  "js-debug"
+                ],
+                "type": "string"
+              },
+              "name": {
+                "description": "What `\"adapter\"` in `.adiva/launch.json` names.",
+                "examples": [
+                  "zig-lldb"
+                ],
+                "maxLength": 64,
+                "pattern": "^[A-Za-z0-9._-]{1,64}$",
+                "type": "string"
+              },
+              "program": {
+                "description": "A program on `PATH`, an absolute path, or a file of the extension: `${extension}/bin/tool`.",
+                "examples": [
+                  "lldb-dap"
+                ],
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "transport": {
+                "default": "stdio",
+                "description": "How ADiva talks to it. With `tcp` an argument must hold `{port}`, the port it listens on.",
+                "enum": [
+                  "stdio",
+                  "tcp"
+                ],
+                "examples": [
+                  "stdio"
+                ],
+                "type": "string"
+              },
+              "windows": {
+                "additionalProperties": false,
+                "description": "What is different on this system.",
+                "properties": {
+                  "args": {
+                    "description": "All its arguments on this system.",
+                    "examples": [
+                      [
+                        "--check"
+                      ]
+                    ],
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "program": {
+                    "description": "The program on this system.",
+                    "examples": [
+                      "tool.exe"
+                    ],
+                    "pattern": "\\S",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "guards": {
+          "description": "What agents reach through its program alone.",
+          "items": {
+            "additionalProperties": false,
+            "description": "Something on this computer that agents' programs reach only through the extension's program, so it needs `[program]`. At most 4.",
+            "properties": {
+              "host": {
+                "description": "The variable for the address without the port.",
+                "examples": [
+                  "BOARD_BRIDGE_HOST"
+                ],
+                "maxLength": 100,
+                "pattern": "^[A-Z_][A-Z0-9_]*$",
+                "type": "string"
+              },
+              "id": {
+                "description": "What the program calls it.",
+                "examples": [
+                  "bridge"
+                ],
+                "maxLength": 64,
+                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+                "type": "string"
+              },
+              "port": {
+                "description": "The variable that ADiva sets to the port of its own address, in every program an agent starts.",
+                "examples": [
+                  "BOARD_BRIDGE_PORT"
+                ],
+                "maxLength": 100,
+                "pattern": "^[A-Z_][A-Z0-9_]*$",
+                "type": "string"
+              },
+              "refused_ports": {
+                "default": [],
+                "description": "The ports that lead past the guard, a range as `7100-7199`: no command of an agent may name one.",
+                "examples": [
+                  [
+                    "7000",
+                    "7100-7199"
+                  ]
+                ],
+                "items": {
+                  "pattern": "^[0-9]{1,5}(-[0-9]{1,5})?$",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "socket": {
+                "description": "The variable for both, as `tcp:<host>:<port>`.",
+                "examples": [
+                  "BOARD_BRIDGE_SOCKET"
+                ],
+                "maxLength": 100,
+                "pattern": "^[A-Z_][A-Z0-9_]*$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "port"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "hooks": {
+          "description": "Programs that run on an event.",
+          "items": {
+            "additionalProperties": false,
+            "description": "A program that runs on an event.",
+            "properties": {
+              "args": {
+                "default": [],
+                "description": "Its arguments. `${workspaceFolder}`, `${file}`, `${language}`, `${tool}` and `${tool_name}` are filled in.",
+                "examples": [
+                  [
+                    "${extension}/check.py",
+                    "${file}"
+                  ]
+                ],
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "event": {
+                "description": "When it runs.",
+                "enum": [
+                  "on_project_open",
+                  "on_save",
+                  "after_tool",
+                  "turn_end"
+                ],
+                "examples": [
+                  "after_tool"
+                ],
+                "type": "string"
+              },
+              "feedback": {
+                "default": false,
+                "description": "Give what it prints to the agent. For `after_tool` and `turn_end`.",
+                "examples": [
+                  true
+                ],
+                "type": "boolean"
+              },
+              "label": {
+                "description": "Its name in Output.",
+                "examples": [
+                  "toml check"
+                ],
+                "maxLength": 80,
+                "type": "string"
+              },
+              "languages": {
+                "default": [],
+                "description": "Only for files of these languages. For `on_save` and `after_tool`.",
+                "examples": [
+                  [
+                    "toml"
+                  ]
+                ],
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "linux": {
+                "additionalProperties": false,
+                "description": "What is different on this system.",
+                "properties": {
+                  "args": {
+                    "description": "All its arguments on this system.",
+                    "examples": [
+                      [
+                        "--check"
+                      ]
+                    ],
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "program": {
+                    "description": "The program on this system.",
+                    "examples": [
+                      "tool.exe"
+                    ],
+                    "pattern": "\\S",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "macos": {
+                "additionalProperties": false,
+                "description": "What is different on this system.",
+                "properties": {
+                  "args": {
+                    "description": "All its arguments on this system.",
+                    "examples": [
+                      [
+                        "--check"
+                      ]
+                    ],
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "program": {
+                    "description": "The program on this system.",
+                    "examples": [
+                      "tool.exe"
+                    ],
+                    "pattern": "\\S",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "program": {
+                "description": "A program on `PATH`, an absolute path, or a file of the extension: `${extension}/bin/tool`.",
+                "examples": [
+                  "python3"
+                ],
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "root_files": {
+                "default": [],
+                "description": "Only in folders with one of these files at the top.",
+                "examples": [
+                  [
+                    "*.toml"
+                  ]
+                ],
+                "items": {
+                  "pattern": "^(\\*\\.)?[^/\\\\:*?]+$",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "timeout_secs": {
+                "default": 15,
+                "description": "It is stopped after this many seconds.",
+                "examples": [
+                  10
+                ],
+                "maximum": 120,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "tools": {
+                "default": [],
+                "description": "Only after these tools. For `after_tool`.",
+                "examples": [
+                  [
+                    "edit_file",
+                    "write_file"
+                  ]
+                ],
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "windows": {
+                "additionalProperties": false,
+                "description": "What is different on this system.",
+                "properties": {
+                  "args": {
+                    "description": "All its arguments on this system.",
+                    "examples": [
+                      [
+                        "--check"
+                      ]
+                    ],
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "program": {
+                    "description": "The program on this system.",
+                    "examples": [
+                      "tool.exe"
+                    ],
+                    "pattern": "\\S",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "required": [
+              "event",
+              "program"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "instructions": {
+          "description": "Text agents are always given.",
+          "items": {
+            "additionalProperties": false,
+            "allOf": [
+              {
+                "oneOf": [
+                  {
+                    "required": [
+                      "file"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "text"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "description": "Text every agent session is given.",
+            "properties": {
+              "file": {
+                "description": "A text file, at most 16 KiB.",
+                "examples": [
+                  "rules.md"
+                ],
+                "pattern": "^[^/\\\\:][^\\\\:]*$",
+                "type": "string"
+              },
+              "id": {
+                "description": "The entry's id.",
+                "examples": [
+                  "zig-rules"
+                ],
+                "maxLength": 64,
+                "pattern": "^[a-z0-9][a-z0-9._+-]{0,63}$",
+                "type": "string"
+              },
+              "roles": {
+                "default": [
+                  "worker",
+                  "orchestrator"
+                ],
+                "description": "Who gets it: agents that work on tasks, or the orchestrator.",
+                "examples": [
+                  [
+                    "worker"
+                  ]
+                ],
+                "items": {
+                  "enum": [
+                    "worker",
+                    "orchestrator"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "text": {
+                "description": "The text, written here. At most 16 KiB.",
+                "examples": [
+                  "Prefer explicit allocators."
+                ],
+                "pattern": "\\S",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "languages": {
+          "description": "Languages.",
+          "items": {
+            "additionalProperties": false,
+            "allOf": [
+              {
+                "not": {
+                  "required": [
+                    "highlights",
+                    "highlights_query"
+                  ]
+                }
+              }
+            ],
+            "description": "A language: its files, highlighting, language server and formatter.",
+            "properties": {
+              "block_comment": {
+                "description": "What opens and closes a comment: two texts.",
+                "examples": [
+                  [
+                    "/*",
+                    "*/"
+                  ]
+                ],
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 2,
+                "type": "array"
+              },
+              "extensions": {
+                "default": [],
+                "description": "Its file extensions, without the dot.",
+                "examples": [
+                  [
+                    "zig",
+                    "zon"
+                  ]
+                ],
+                "items": {
+                  "pattern": "^\\s*\\.*[A-Za-z0-9_-]+\\s*$",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "file_names": {
+                "default": [],
+                "description": "Whole file names that belong to it. Case does not matter.",
+                "examples": [
+                  [
+                    "build.zig"
+                  ]
+                ],
+                "items": {
+                  "pattern": "^(\\*\\.)?[^/\\\\:*?]+$",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "formatter": {
+                "additionalProperties": false,
+                "description": "Its formatter.",
+                "properties": {
+                  "args": {
+                    "default": [],
+                    "description": "Its arguments. `${file}` is the file's path.",
+                    "examples": [
+                      [
+                        "fmt",
+                        "--stdin"
+                      ]
+                    ],
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "extensions": {
+                    "description": "The files it formats.",
+                    "examples": [
+                      [
+                        "zig"
+                      ]
+                    ],
+                    "items": {
+                      "pattern": "^\\s*\\.*[A-Za-z0-9_-]+\\s*$",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "linux": {
+                    "additionalProperties": false,
+                    "description": "What is different on this system.",
+                    "properties": {
+                      "args": {
+                        "description": "All its arguments on this system.",
+                        "examples": [
+                          [
+                            "--check"
+                          ]
+                        ],
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "program": {
+                        "description": "The program on this system.",
+                        "examples": [
+                          "tool.exe"
+                        ],
+                        "pattern": "\\S",
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "macos": {
+                    "additionalProperties": false,
+                    "description": "What is different on this system.",
+                    "properties": {
+                      "args": {
+                        "description": "All its arguments on this system.",
+                        "examples": [
+                          [
+                            "--check"
+                          ]
+                        ],
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "program": {
+                        "description": "The program on this system.",
+                        "examples": [
+                          "tool.exe"
+                        ],
+                        "pattern": "\\S",
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "program": {
+                    "description": "A program on `PATH`, an absolute path, or a file of the extension: `${extension}/bin/tool`.",
+                    "examples": [
+                      "zig"
+                    ],
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  "windows": {
+                    "additionalProperties": false,
+                    "description": "What is different on this system.",
+                    "properties": {
+                      "args": {
+                        "description": "All its arguments on this system.",
+                        "examples": [
+                          [
+                            "--check"
+                          ]
+                        ],
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "program": {
+                        "description": "The program on this system.",
+                        "examples": [
+                          "tool.exe"
+                        ],
+                        "pattern": "\\S",
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "program"
+                ],
+                "type": "object"
+              },
+              "grammar": {
+                "description": "The grammar of ADiva that highlights it. An extension cannot bring a new one.",
+                "enum": [
+                  "bash",
+                  "batch",
+                  "c",
+                  "cmake",
+                  "cpp",
+                  "csharp",
+                  "css",
+                  "diff",
+                  "dtd",
+                  "go",
+                  "groovy",
+                  "html",
+                  "ini",
+                  "java",
+                  "javascript",
+                  "json",
+                  "kotlin",
+                  "lua",
+                  "make",
+                  "markdown",
+                  "php",
+                  "powershell",
+                  "properties",
+                  "python",
+                  "ruby",
+                  "rust",
+                  "sql",
+                  "swift",
+                  "toml",
+                  "tsx",
+                  "typescript",
+                  "xml",
+                  "yaml",
+                  "zig"
+                ],
+                "examples": [
+                  "zig"
+                ],
+                "type": "string"
+              },
+              "highlights": {
+                "description": "A Tree-sitter highlight query for `grammar`, at most 256 KiB. It replaces ADiva's for every file of that grammar.",
+                "examples": [
+                  "queries/highlights.scm"
+                ],
+                "pattern": "^[^/\\\\:][^\\\\:]*$",
+                "type": "string"
+              },
+              "highlights_query": {
+                "description": "The same query, written here.",
+                "examples": [
+                  "(identifier) @variable"
+                ],
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "id": {
+                "description": "The language's id in the Language Server Protocol.",
+                "examples": [
+                  "zig"
+                ],
+                "maxLength": 64,
+                "pattern": "^[a-z0-9][a-z0-9._+-]{0,63}$",
+                "type": "string"
+              },
+              "intel": {
+                "additionalProperties": false,
+                "allOf": [
+                  {
+                    "oneOf": [
+                      {
+                        "required": [
+                          "definitions"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "definitions_query"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "required": [
+                        "imports",
+                        "imports_query"
+                      ]
+                    }
+                  }
+                ],
+                "description": "How to find its symbols. Needs `grammar`.",
+                "properties": {
+                  "containers": {
+                    "default": [],
+                    "description": "Node names whose symbols belong to them, such as a class.",
+                    "examples": [
+                      [
+                        "struct_declaration"
+                      ]
+                    ],
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "definitions": {
+                    "description": "A file with the query for definitions, at most 256 KiB.",
+                    "examples": [
+                      "queries/definitions.scm"
+                    ],
+                    "pattern": "^[^/\\\\:][^\\\\:]*$",
+                    "type": "string"
+                  },
+                  "definitions_query": {
+                    "description": "The same query, written here.",
+                    "examples": [
+                      "(function_declaration name: (identifier) @name) @definition.function"
+                    ],
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  "imports": {
+                    "description": "A file with the query for imports, at most 256 KiB.",
+                    "examples": [
+                      "queries/imports.scm"
+                    ],
+                    "pattern": "^[^/\\\\:][^\\\\:]*$",
+                    "type": "string"
+                  },
+                  "imports_query": {
+                    "description": "The same query, written here.",
+                    "examples": [
+                      "(builtin_function) @import"
+                    ],
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  "separator": {
+                    "default": ".",
+                    "description": "What joins a container and a name.",
+                    "examples": [
+                      "."
+                    ],
+                    "maxLength": 4,
+                    "pattern": "\\S",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "line_comment": {
+                "description": "What starts a comment to the end of the line.",
+                "examples": [
+                  "//"
+                ],
+                "maxLength": 8,
+                "type": "string"
+              },
+              "name": {
+                "description": "The name shown to people.",
+                "examples": [
+                  "Zig"
+                ],
+                "maxLength": 64,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "server": {
+                "additionalProperties": false,
+                "description": "Its language server.",
+                "properties": {
+                  "args": {
+                    "default": [],
+                    "description": "Its arguments, one per entry. No shell reads them. `${setting:KEY}` is a setting of the extension.",
+                    "examples": [
+                      [
+                        "--check"
+                      ]
+                    ],
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "env": {
+                    "additionalProperties": {
+                      "type": "string"
+                    },
+                    "default": {},
+                    "description": "Environment variables to set for the program. ADiva shows them before the user approves the extension. A value can hold `${setting:KEY}`.",
+                    "examples": [
+                      {
+                        "TOOL_LOG": "warn"
+                      }
+                    ],
+                    "type": "object"
+                  },
+                  "extensions": {
+                    "description": "The files it serves. There must be one, here or in the language.",
+                    "examples": [
+                      [
+                        "zig"
+                      ]
+                    ],
+                    "items": {
+                      "pattern": "^\\s*\\.*[A-Za-z0-9_-]+\\s*$",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "initialization_options": {
+                    "description": "Sent to the server when it starts. The server's documentation lists them.",
+                    "examples": [
+                      {
+                        "enable_snippets": true
+                      }
+                    ]
+                  },
+                  "language_ids": {
+                    "description": "The language ids the server knows.",
+                    "examples": [
+                      [
+                        "zig"
+                      ]
+                    ],
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "linux": {
+                    "additionalProperties": false,
+                    "description": "What is different on this system.",
+                    "properties": {
+                      "args": {
+                        "description": "All its arguments on this system.",
+                        "examples": [
+                          [
+                            "--check"
+                          ]
+                        ],
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "program": {
+                        "description": "The program on this system.",
+                        "examples": [
+                          "tool.exe"
+                        ],
+                        "pattern": "\\S",
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "macos": {
+                    "additionalProperties": false,
+                    "description": "What is different on this system.",
+                    "properties": {
+                      "args": {
+                        "description": "All its arguments on this system.",
+                        "examples": [
+                          [
+                            "--check"
+                          ]
+                        ],
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "program": {
+                        "description": "The program on this system.",
+                        "examples": [
+                          "tool.exe"
+                        ],
+                        "pattern": "\\S",
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "name": {
+                    "description": "What the user's setting `language_servers.<name>` calls it.",
+                    "examples": [
+                      "zls"
+                    ],
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z0-9._-]{1,64}$",
+                    "type": "string"
+                  },
+                  "program": {
+                    "description": "A program on `PATH`, an absolute path, or a file of the extension: `${extension}/bin/tool`.",
+                    "examples": [
+                      "zls"
+                    ],
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  "windows": {
+                    "additionalProperties": false,
+                    "description": "What is different on this system.",
+                    "properties": {
+                      "args": {
+                        "description": "All its arguments on this system.",
+                        "examples": [
+                          [
+                            "--check"
+                          ]
+                        ],
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "program": {
+                        "description": "The program on this system.",
+                        "examples": [
+                          "tool.exe"
+                        ],
+                        "pattern": "\\S",
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "program"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "mcp_servers": {
+          "description": "MCP servers.",
+          "items": {
+            "additionalProperties": false,
+            "description": "An MCP server that talks over standard input and output.",
+            "properties": {
+              "args": {
+                "default": [],
+                "description": "Its arguments, one per entry. No shell reads them. `${setting:KEY}` is a setting of the extension.",
+                "examples": [
+                  [
+                    "--check"
+                  ]
+                ],
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "command": {
+                "description": "A program on `PATH`, an absolute path, or a file of the extension: `${extension}/bin/tool`.",
+                "examples": [
+                  "python3"
+                ],
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "env": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "default": {},
+                "description": "Environment variables to set for the program. ADiva shows them before the user approves the extension. A value can hold `${setting:KEY}`.",
+                "examples": [
+                  {
+                    "TOOL_LOG": "warn"
+                  }
+                ],
+                "type": "object"
+              },
+              "env_passthrough": {
+                "default": [],
+                "description": "Names of the user's own variables the program is given. It gets no others but the basic ones, such as `PATH`. ADiva shows the names before the user approves the extension.",
+                "examples": [
+                  [
+                    "EXAMPLE_TOKEN"
+                  ]
+                ],
+                "items": {
+                  "pattern": "^[^=\\x00]+$",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "id": {
+                "description": "Letters, digits, `-` and `_`. Its tools are named `mcp__<id>__<tool>`.",
+                "examples": [
+                  "http-status"
+                ],
+                "maxLength": 64,
+                "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                "type": "string"
+              },
+              "linux": {
+                "additionalProperties": false,
+                "description": "What is different on this system.",
+                "properties": {
+                  "args": {
+                    "description": "All its arguments on this system.",
+                    "examples": [
+                      [
+                        "--check"
+                      ]
+                    ],
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "command": {
+                    "description": "The program on this system.",
+                    "examples": [
+                      "tool.exe"
+                    ],
+                    "pattern": "\\S",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "macos": {
+                "additionalProperties": false,
+                "description": "What is different on this system.",
+                "properties": {
+                  "args": {
+                    "description": "All its arguments on this system.",
+                    "examples": [
+                      [
+                        "--check"
+                      ]
+                    ],
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "command": {
+                    "description": "The program on this system.",
+                    "examples": [
+                      "tool.exe"
+                    ],
+                    "pattern": "\\S",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "name": {
+                "description": "The name shown to people.",
+                "examples": [
+                  "HTTP status codes"
+                ],
+                "maxLength": 64,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "windows": {
+                "additionalProperties": false,
+                "description": "What is different on this system.",
+                "properties": {
+                  "args": {
+                    "description": "All its arguments on this system.",
+                    "examples": [
+                      [
+                        "--check"
+                      ]
+                    ],
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "command": {
+                    "description": "The program on this system.",
+                    "examples": [
+                      "tool.exe"
+                    ],
+                    "pattern": "\\S",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "command"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "model_providers": {
+          "description": "Services that run AI models.",
+          "items": {
+            "additionalProperties": false,
+            "description": "A service that runs AI models.",
+            "properties": {
+              "api_key_env": {
+                "description": "The environment variable that holds the key. Without it the user saves the key in Settings. With it the extension needs approval.",
+                "examples": [
+                  "EXAMPLE_API_KEY"
+                ],
+                "pattern": "^[^=\\x00 ]+$",
+                "type": "string"
+              },
+              "base_url": {
+                "description": "The API's address.",
+                "examples": [
+                  "http://localhost:8080/v1"
+                ],
+                "pattern": "^\\s*https?://",
+                "type": "string"
+              },
+              "embeddings_url": {
+                "description": "The address for embeddings (search by meaning). `\"\"` turns them off.",
+                "examples": [
+                  ""
+                ],
+                "pattern": "^\\s*(https?://.*)?$",
+                "type": "string"
+              },
+              "fim_url": {
+                "description": "The address for completions while typing. `\"\"` turns them off.",
+                "examples": [
+                  "http://localhost:8080/v1/completions"
+                ],
+                "pattern": "^\\s*(https?://.*)?$",
+                "type": "string"
+              },
+              "id": {
+                "description": "Its models are named `<id>/<model>`.",
+                "examples": [
+                  "example"
+                ],
+                "maxLength": 64,
+                "pattern": "^[a-z0-9][a-z0-9._+-]{0,63}$",
+                "type": "string"
+              },
+              "kind": {
+                "description": "The API it speaks: OpenAI's Chat Completions (`openai_compatible` means the same) or Anthropic's Messages.",
+                "enum": [
+                  "openai",
+                  "openai_compatible",
+                  "anthropic"
+                ],
+                "examples": [
+                  "openai"
+                ],
+                "type": "string"
+              },
+              "local": {
+                "default": false,
+                "description": "The server runs on this computer. Every address must then be `localhost`, `127.0.0.1` or `::1`.",
+                "examples": [
+                  false
+                ],
+                "type": "boolean"
+              },
+              "max_completion_tokens": {
+                "default": false,
+                "description": "Send `max_completion_tokens` in place of `max_tokens`.",
+                "examples": [
+                  true
+                ],
+                "type": "boolean"
+              },
+              "models": {
+                "description": "Its models, where the list ADiva reads from the server does not say enough.",
+                "items": {
+                  "additionalProperties": false,
+                  "description": "A model of the provider.",
+                  "properties": {
+                    "context_window": {
+                      "description": "How many tokens it can read.",
+                      "examples": [
+                        128000
+                      ],
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "id": {
+                      "description": "The model's name in the API.",
+                      "examples": [
+                        "example-large"
+                      ],
+                      "pattern": "\\S",
+                      "type": "string"
+                    },
+                    "max_output_tokens": {
+                      "description": "How many tokens it can write in one answer.",
+                      "examples": [
+                        8192
+                      ],
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "name": {
+                      "description": "The name shown to people.",
+                      "examples": [
+                        "Example Large"
+                      ],
+                      "maxLength": 100,
+                      "type": "string"
+                    },
+                    "price": {
+                      "additionalProperties": false,
+                      "description": "What it costs.",
+                      "properties": {
+                        "cache_read": {
+                          "description": "Tokens read from the cache.",
+                          "examples": [
+                            0.1
+                          ],
+                          "minimum": 0,
+                          "type": "number"
+                        },
+                        "cache_write": {
+                          "description": "Tokens written to the cache.",
+                          "examples": [
+                            1.25
+                          ],
+                          "minimum": 0,
+                          "type": "number"
+                        },
+                        "cache_write_long": {
+                          "description": "Tokens written to it for an hour.",
+                          "examples": [
+                            2.0
+                          ],
+                          "minimum": 0,
+                          "type": "number"
+                        },
+                        "input": {
+                          "description": "Tokens read.",
+                          "examples": [
+                            1.0
+                          ],
+                          "minimum": 0,
+                          "type": "number"
+                        },
+                        "output": {
+                          "description": "Tokens written.",
+                          "examples": [
+                            2.0
+                          ],
+                          "minimum": 0,
+                          "type": "number"
+                        },
+                        "rules": {
+                          "description": "When the price is another one.",
+                          "items": {
+                            "additionalProperties": false,
+                            "description": "When the price is another one: at some hours, for a long prompt, from a day on. A rule needs at least one condition (`prompt_over`, `hours`, `days`, `from`, `served`) and all of its conditions must hold. Then its amounts replace those of the price, and `times` multiplies them. 16 rules at most.",
+                            "properties": {
+                              "cache_read": {
+                                "description": "Tokens read from the cache, instead.",
+                                "examples": [
+                                  0.4
+                                ],
+                                "minimum": 0,
+                                "type": "number"
+                              },
+                              "cache_write": {
+                                "description": "Tokens written to the cache, instead.",
+                                "examples": [
+                                  5.0
+                                ],
+                                "minimum": 0,
+                                "type": "number"
+                              },
+                              "cache_write_long": {
+                                "description": "Those written for an hour, instead.",
+                                "examples": [
+                                  8.0
+                                ],
+                                "minimum": 0,
+                                "type": "number"
+                              },
+                              "days": {
+                                "description": "Days of the week the hours begin on.",
+                                "examples": [
+                                  "mon-fri"
+                                ],
+                                "type": "string"
+                              },
+                              "from": {
+                                "description": "From this day on (midnight in UTC), or from a time such as `2027-01-01T08:00:00Z`.",
+                                "examples": [
+                                  "2027-01-01"
+                                ],
+                                "type": "string"
+                              },
+                              "hours": {
+                                "description": "Hours of the day. The end is not in them, and may be the next day's. 8 at most.",
+                                "examples": [
+                                  [
+                                    "09:00-12:00",
+                                    "14:00-18:00"
+                                  ]
+                                ],
+                                "items": {
+                                  "type": "string"
+                                },
+                                "type": "array"
+                              },
+                              "input": {
+                                "description": "Tokens read, instead of the price's.",
+                                "examples": [
+                                  4.0
+                                ],
+                                "minimum": 0,
+                                "type": "number"
+                              },
+                              "not_on": {
+                                "description": "Days on which the hours do not count, as days or spans of days.",
+                                "examples": [
+                                  [
+                                    "2027-01-01",
+                                    "2027-02-05..2027-02-13"
+                                  ]
+                                ],
+                                "items": {
+                                  "type": "string"
+                                },
+                                "type": "array"
+                              },
+                              "output": {
+                                "description": "Tokens written, instead of the price's.",
+                                "examples": [
+                                  8.0
+                                ],
+                                "minimum": 0,
+                                "type": "number"
+                              },
+                              "prompt_over": {
+                                "description": "The whole prompt is longer than this many tokens.",
+                                "examples": [
+                                  200000
+                                ],
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "served": {
+                                "description": "The answer says that the request was served before others (`priority`), or in the United States only (`us`).",
+                                "enum": [
+                                  "priority",
+                                  "us"
+                                ],
+                                "examples": [
+                                  "priority"
+                                ],
+                                "type": "string"
+                              },
+                              "times": {
+                                "description": "Multiplies the price, 20 at most.",
+                                "examples": [
+                                  2.0
+                                ],
+                                "minimum": 0,
+                                "type": "number"
+                              },
+                              "zone": {
+                                "description": "The distance from UTC of `hours`, `days` and `not_on`. Left out: UTC.",
+                                "examples": [
+                                  "+08:00"
+                                ],
+                                "type": "string"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "input",
+                        "output"
+                      ],
+                      "type": "object"
+                    },
+                    "tier": {
+                      "description": "How capable it is, for ADiva's choice of a model by difficulty.",
+                      "enum": [
+                        "fast",
+                        "standard",
+                        "strong"
+                      ],
+                      "examples": [
+                        "strong"
+                      ],
+                      "type": "string"
+                    },
+                    "tools": {
+                      "description": "Whether it can call tools. Agents need this.",
+                      "examples": [
+                        true
+                      ],
+                      "type": "boolean"
+                    },
+                    "vision": {
+                      "description": "Whether it can read images.",
+                      "examples": [
+                        false
+                      ],
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "name": {
+                "description": "The name shown to people.",
+                "examples": [
+                  "Example"
+                ],
+                "maxLength": 64,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "needs_key": {
+                "description": "Whether requests need a key.",
+                "examples": [
+                  true
+                ],
+                "type": "boolean"
+              },
+              "reasoning_effort": {
+                "default": false,
+                "description": "The API takes `reasoning_effort`.",
+                "examples": [
+                  true
+                ],
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "kind"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "project_detection": {
+          "description": "Kinds of project and tasks.",
+          "items": {
+            "additionalProperties": false,
+            "allOf": [
+              {
+                "else": {
+                  "required": [
+                    "files"
+                  ]
+                },
+                "if": {
+                  "required": [
+                    "builtin"
+                  ]
+                },
+                "then": {
+                  "propertyNames": {
+                    "enum": [
+                      "builtin",
+                      "id",
+                      "name",
+                      "toolchains",
+                      "may_use"
+                    ]
+                  }
+                }
+              }
+            ],
+            "description": "A kind of project and its tasks.",
+            "properties": {
+              "builtin": {
+                "description": "A kind of project that ADiva reads itself, in place of `files` and `tasks`. Beside it only `id`, `name`, `toolchains` and `may_use` may be there.",
+                "enum": [
+                  "rust",
+                  "cpp",
+                  "cpp-msvc",
+                  "java",
+                  "android",
+                  "dotnet",
+                  "unreal",
+                  "node",
+                  "go",
+                  "python",
+                  "kotlin"
+                ],
+                "examples": [
+                  "java"
+                ],
+                "type": "string"
+              },
+              "contains": {
+                "default": [],
+                "description": "Texts of which such a file must have one in it. Its first MB is searched.",
+                "examples": [
+                  [
+                    "\"react-native\""
+                  ]
+                ],
+                "items": {
+                  "pattern": "\\S",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "files": {
+                "description": "A folder with one of these at its top is a project of this kind.",
+                "examples": [
+                  [
+                    "build.zig"
+                  ]
+                ],
+                "items": {
+                  "pattern": "^(\\*\\.)?[^/\\\\:*?]+$",
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "id": {
+                "description": "The kind's id.",
+                "examples": [
+                  "zig"
+                ],
+                "maxLength": 64,
+                "pattern": "^[a-z0-9][a-z0-9._+-]{0,63}$",
+                "type": "string"
+              },
+              "may_use": {
+                "default": [],
+                "description": "Toolchains of `contributes.toolchains` that its projects find on `PATH` when they are there. One that is missing is not offered.",
+                "examples": [
+                  [
+                    "board-sdk"
+                  ]
+                ],
+                "items": {
+                  "maxLength": 64,
+                  "pattern": "^[a-z0-9][a-z0-9._+-]{0,63}$",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "name": {
+                "description": "The name shown to people.",
+                "examples": [
+                  "Zig (zig build)"
+                ],
+                "maxLength": 64,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "tasks": {
+                "description": "Its tasks.",
+                "items": {
+                  "additionalProperties": false,
+                  "description": "A task: a program that builds, tests, runs or cleans the project.",
+                  "properties": {
+                    "args": {
+                      "default": [],
+                      "description": "Its arguments. `${workspaceFolder}` is the project's folder.",
+                      "examples": [
+                        [
+                          "build"
+                        ]
+                      ],
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "cwd": {
+                      "description": "The folder it runs in, inside the project. Left out, the project's folder.",
+                      "examples": [
+                        "tools"
+                      ],
+                      "pattern": "^([^/\\\\:][^\\\\:]*)?$",
+                      "type": "string"
+                    },
+                    "depends_on": {
+                      "default": [],
+                      "description": "Labels of tasks of this project kind that run first.",
+                      "examples": [
+                        []
+                      ],
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "group": {
+                      "description": "What the task does.",
+                      "enum": [
+                        "build",
+                        "test",
+                        "run",
+                        "clean"
+                      ],
+                      "examples": [
+                        "build"
+                      ],
+                      "type": "string"
+                    },
+                    "label": {
+                      "description": "The task's name. Each only once.",
+                      "examples": [
+                        "zig build"
+                      ],
+                      "maxLength": 80,
+                      "pattern": "\\S",
+                      "type": "string"
+                    },
+                    "linux": {
+                      "additionalProperties": false,
+                      "description": "What is different on this system.",
+                      "properties": {
+                        "args": {
+                          "description": "All its arguments on this system.",
+                          "examples": [
+                            [
+                              "--check"
+                            ]
+                          ],
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "program": {
+                          "description": "The program on this system.",
+                          "examples": [
+                            "tool.exe"
+                          ],
+                          "pattern": "\\S",
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "macos": {
+                      "additionalProperties": false,
+                      "description": "What is different on this system.",
+                      "properties": {
+                        "args": {
+                          "description": "All its arguments on this system.",
+                          "examples": [
+                            [
+                              "--check"
+                            ]
+                          ],
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "program": {
+                          "description": "The program on this system.",
+                          "examples": [
+                            "tool.exe"
+                          ],
+                          "pattern": "\\S",
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "problem_matcher": {
+                      "description": "Which tool's error format its output has. The errors are then listed in Problems.",
+                      "enum": [
+                        "rustc",
+                        "gcc",
+                        "msvc",
+                        "dotnet",
+                        "gradle",
+                        "maven",
+                        "cmake",
+                        "tsc",
+                        "eslint",
+                        "go",
+                        "ruff"
+                      ],
+                      "examples": [
+                        "gcc"
+                      ],
+                      "type": "string"
+                    },
+                    "program": {
+                      "description": "A program on `PATH`, an absolute path, or a file of the extension: `${extension}/bin/tool`.",
+                      "examples": [
+                        "zig"
+                      ],
+                      "pattern": "\\S",
+                      "type": "string"
+                    },
+                    "windows": {
+                      "additionalProperties": false,
+                      "description": "What is different on this system.",
+                      "properties": {
+                        "args": {
+                          "description": "All its arguments on this system.",
+                          "examples": [
+                            [
+                              "--check"
+                            ]
+                          ],
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "program": {
+                          "description": "The program on this system.",
+                          "examples": [
+                            "tool.exe"
+                          ],
+                          "pattern": "\\S",
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "group",
+                    "program"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "toolchains": {
+                "default": [],
+                "description": "Toolchains that its projects need: ADiva's own by the ids in Settings, or those in `contributes.toolchains`. One that is missing is offered.",
+                "examples": [
+                  [
+                    "rust"
+                  ]
+                ],
+                "items": {
+                  "maxLength": 64,
+                  "pattern": "^[a-z0-9][a-z0-9._+-]{0,63}$",
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "prompts": {
+          "description": "`/` commands for the orchestrator.",
+          "items": {
+            "additionalProperties": false,
+            "allOf": [
+              {
+                "oneOf": [
+                  {
+                    "required": [
+                      "file"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "text"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "description": "A `/` command for the orchestrator's input.",
+            "properties": {
+              "argument_hint": {
+                "description": "What can be typed after it, or `%key%` for a text of `locales/`.",
+                "examples": [
+                  "[scope]"
+                ],
+                "maxLength": 100,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "description": {
+                "description": "Shown in the `/` list. `%key%` stands for a text of `locales/`.",
+                "examples": [
+                  "Suggest a commit message"
+                ],
+                "maxLength": 300,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "file": {
+                "description": "A Markdown file, at most 64 KiB.",
+                "examples": [
+                  "prompts/commit.md"
+                ],
+                "pattern": "^[^/\\\\:][^\\\\:]*$",
+                "type": "string"
+              },
+              "name": {
+                "description": "What is typed after `/`: `a-z`, `0-9` and `-`. Not the name of one of ADiva's own commands.",
+                "examples": [
+                  "commit-message"
+                ],
+                "maxLength": 64,
+                "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+                "type": "string"
+              },
+              "text": {
+                "description": "The prompt, written here. At most 64 KiB.",
+                "examples": [
+                  "Suggest a message for @diff."
+                ],
+                "pattern": "\\S",
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "description"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "run_types": {
+          "description": "Types of run configuration that its program runs.",
+          "items": {
+            "additionalProperties": false,
+            "description": "A type of run configuration that the extension's program runs, so it needs `[program]`. At most 4.",
+            "properties": {
+              "build_targets": {
+                "default": [],
+                "description": "What it runs of a project: ADiva offers a configuration for each such target.",
+                "examples": [
+                  [
+                    "bin"
+                  ]
+                ],
+                "items": {
+                  "enum": [
+                    "bin",
+                    "lib",
+                    "test",
+                    "example",
+                    "bench",
+                    "exe",
+                    "library",
+                    "android-app",
+                    "jvm-app"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "engine": {
+                "description": "What ADiva's debugger speaks with the app over a stream that the program opens: `jvm` is the Java Debug Wire Protocol, `dap` the Debug Adapter Protocol. Without it, the app can be run and not debugged.",
+                "enum": [
+                  "jvm",
+                  "dap"
+                ],
+                "examples": [
+                  "jvm"
+                ],
+                "type": "string"
+              },
+              "fields": {
+                "description": "The keys of its configurations, at most 16.",
+                "items": {
+                  "additionalProperties": false,
+                  "description": "A key of the configurations in `launch.json`, with a field in **Settings → Run & Debug**.",
+                  "properties": {
+                    "hint": {
+                      "description": "The line under the field.",
+                      "examples": [
+                        "The port that the board is plugged into."
+                      ],
+                      "maxLength": 300,
+                      "pattern": "\\S",
+                      "type": "string"
+                    },
+                    "key": {
+                      "description": "The key. `name`, `adapter`, `request`, `preLaunchTask`, `projectModule`, `envFile` and `noDebug` are ADiva's.",
+                      "examples": [
+                        "port"
+                      ],
+                      "maxLength": 64,
+                      "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$",
+                      "type": "string"
+                    },
+                    "placeholder": {
+                      "description": "What the empty field shows, such as an example. Not for `bool`.",
+                      "examples": [
+                        "/dev/ttyUSB0"
+                      ],
+                      "maxLength": 100,
+                      "pattern": "\\S",
+                      "type": "string"
+                    },
+                    "required": {
+                      "default": false,
+                      "description": "Nothing is run without it. Not for `bool`.",
+                      "examples": [
+                        true
+                      ],
+                      "type": "boolean"
+                    },
+                    "title": {
+                      "description": "The field's name, or `%key%` for a text of `locales/`.",
+                      "examples": [
+                        "Port"
+                      ],
+                      "maxLength": 100,
+                      "pattern": "\\S",
+                      "type": "string"
+                    },
+                    "type": {
+                      "description": "What it holds. `list` is a list of texts.",
+                      "enum": [
+                        "string",
+                        "bool",
+                        "integer",
+                        "list"
+                      ],
+                      "examples": [
+                        "string"
+                      ],
+                      "type": "string"
+                    },
+                    "when": {
+                      "additionalProperties": false,
+                      "description": "The configurations that have it.",
+                      "properties": {
+                        "request": {
+                          "description": "The `request` of the configuration: it starts the app, or takes one that runs.",
+                          "enum": [
+                            "launch",
+                            "attach"
+                          ],
+                          "examples": [
+                            "attach"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "request"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "title",
+                    "type"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "name": {
+                "description": "The `adapter` of its configurations in `launch.json`.",
+                "examples": [
+                  "board"
+                ],
+                "maxLength": 64,
+                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+                "type": "string"
+              },
+              "targets": {
+                "default": false,
+                "description": "It runs on something: the run toolbar has a chooser with what the program says there is.",
+                "examples": [
+                  true
+                ],
+                "type": "boolean"
+              },
+              "title": {
+                "description": "Its name, or `%key%` for a text of `locales/`.",
+                "examples": [
+                  "Board"
+                ],
+                "maxLength": 100,
+                "pattern": "\\S",
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "title"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "settings": {
+          "description": "Settings of the extension, at most 40.",
+          "items": {
+            "additionalProperties": false,
+            "description": "A setting on the extension's page in Settings.",
+            "properties": {
+              "agents": {
+                "default": "no",
+                "description": "Whether agents can read it and change it. With `ask`, a change waits for the user's click. `yes` is for `bool`, `integer`, `number` and `choice` only: a text or a path can hold anything.",
+                "enum": [
+                  "no",
+                  "ask",
+                  "yes"
+                ],
+                "examples": [
+                  "ask"
+                ],
+                "type": "string"
+              },
+              "check": {
+                "default": false,
+                "description": "For `string`, `folder` and `file`: ADiva asks the program (`settings/check`) what is wrong with a value and what is used while it is empty, and shows both under the field. The value is kept either way.",
+                "examples": [
+                  true
+                ],
+                "type": "boolean"
+              },
+              "choices": {
+                "description": "What a `choice` can be.",
+                "items": {
+                  "additionalProperties": false,
+                  "description": "One thing to choose.",
+                  "properties": {
+                    "description": {
+                      "description": "When it is the right one.",
+                      "examples": [
+                        "For large projects."
+                      ],
+                      "maxLength": 300,
+                      "pattern": "\\S",
+                      "type": "string"
+                    },
+                    "title": {
+                      "description": "What the page shows.",
+                      "examples": [
+                        "Fast"
+                      ],
+                      "maxLength": 100,
+                      "pattern": "\\S",
+                      "type": "string"
+                    },
+                    "value": {
+                      "description": "The setting's value when it is chosen.",
+                      "examples": [
+                        "fast"
+                      ],
+                      "maxLength": 100,
+                      "pattern": "\\S",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "value",
+                    "title"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "default": {
+                "description": "Its value until the user changes it. A number needs one. Left out, it is the first choice, `false`, `\"\"` or `[]`. A full path of another system counts as `\"\"`.",
+                "examples": [
+                  20
+                ]
+              },
+              "description": {
+                "description": "What it does.",
+                "examples": [
+                  "More are not shown."
+                ],
+                "maxLength": 500,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "group": {
+                "description": "The heading it stands under.",
+                "examples": [
+                  "Checks"
+                ],
+                "maxLength": 100,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "key": {
+                "description": "Lowercase words with `_` between them. `${setting:max_warnings}` is its value.",
+                "examples": [
+                  "max_warnings"
+                ],
+                "maxLength": 64,
+                "pattern": "^[a-z][a-z0-9_]{0,63}$",
+                "type": "string"
+              },
+              "max": {
+                "description": "The most it can be.",
+                "examples": [
+                  500
+                ],
+                "type": "number"
+              },
+              "min": {
+                "description": "The least it can be. For `integer` and `number`.",
+                "examples": [
+                  0
+                ],
+                "type": "number"
+              },
+              "refuse": {
+                "default": [],
+                "description": "For a `list`: entries like these are not taken. `*` is any text.",
+                "examples": [
+                  [
+                    "-port*"
+                  ]
+                ],
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "title": {
+                "description": "Its name on the page.",
+                "examples": [
+                  "Most warnings"
+                ],
+                "maxLength": 100,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "type": {
+                "description": "What it holds. A `list` is a list of texts.",
+                "enum": [
+                  "bool",
+                  "integer",
+                  "number",
+                  "string",
+                  "choice",
+                  "list",
+                  "folder",
+                  "file"
+                ],
+                "examples": [
+                  "integer"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "key",
+              "type",
+              "title"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "skills": {
+          "description": "Instructions agents read when they need them.",
+          "items": {
+            "additionalProperties": false,
+            "description": "An Agent Skill: a folder with a `SKILL.md`.",
+            "properties": {
+              "path": {
+                "description": "The folder, in the extension.",
+                "examples": [
+                  "skills/zig-style"
+                ],
+                "pattern": "^[^/\\\\:][^\\\\:]*$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "templates": {
+          "description": "Templates for New Project.",
+          "items": {
+            "additionalProperties": false,
+            "allOf": [
+              {
+                "else": {
+                  "required": [
+                    "id",
+                    "name",
+                    "files"
+                  ]
+                },
+                "if": {
+                  "required": [
+                    "builtin"
+                  ]
+                },
+                "then": {
+                  "propertyNames": {
+                    "enum": [
+                      "builtin"
+                    ]
+                  }
+                }
+              }
+            ],
+            "description": "A template in File → New Project.",
+            "properties": {
+              "builtin": {
+                "description": "A template of ADiva's own, in place of everything else here.",
+                "enum": [
+                  "rust-bin",
+                  "rust-lib",
+                  "cpp-cmake",
+                  "dotnet-console",
+                  "node-ts",
+                  "python",
+                  "java-gradle"
+                ],
+                "examples": [
+                  "rust-bin"
+                ],
+                "type": "string"
+              },
+              "description": {
+                "default": "",
+                "description": "What it makes.",
+                "examples": [
+                  "A Zig program."
+                ],
+                "maxLength": 300,
+                "type": "string"
+              },
+              "files": {
+                "description": "The files it writes: 1 to 64.",
+                "items": {
+                  "additionalProperties": false,
+                  "description": "A file of the new project.",
+                  "properties": {
+                    "path": {
+                      "description": "Where it goes in the project. May hold placeholders.",
+                      "examples": [
+                        "src/{{snake}}.zig"
+                      ],
+                      "pattern": "^[^/\\\\:][^\\\\:]*$",
+                      "type": "string"
+                    },
+                    "source": {
+                      "description": "The file in the extension: UTF-8 text, at most 256 KiB. May hold placeholders.",
+                      "examples": [
+                        "templates/main.zig.tmpl"
+                      ],
+                      "pattern": "^[^/\\\\:][^\\\\:]*$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "path",
+                    "source"
+                  ],
+                  "type": "object"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "id": {
+                "description": "The template's id.",
+                "examples": [
+                  "zig-exe"
+                ],
+                "maxLength": 64,
+                "pattern": "^[a-z0-9][a-z0-9._+-]{0,63}$",
+                "type": "string"
+              },
+              "language": {
+                "default": "",
+                "description": "`rust`, `c`, `cpp`, `csharp`, `typescript`, `javascript`, `python` and `java` apply that language's rules to the project's name. With anything else a name may hold letters, digits, `-` and `_`.",
+                "examples": [
+                  "zig"
+                ],
+                "type": "string"
+              },
+              "name": {
+                "description": "The name shown to people.",
+                "examples": [
+                  "Zig program"
+                ],
+                "maxLength": 64,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "needs": {
+                "description": "Programs the project needs.",
+                "items": {
+                  "additionalProperties": false,
+                  "description": "Something the project needs to build. ADiva says so when it is not installed.",
+                  "properties": {
+                    "name": {
+                      "description": "Its name.",
+                      "examples": [
+                        "Zig"
+                      ],
+                      "maxLength": 64,
+                      "pattern": "\\S",
+                      "type": "string"
+                    },
+                    "programs": {
+                      "description": "Any one of these programs is enough.",
+                      "examples": [
+                        [
+                          "zig"
+                        ]
+                      ],
+                      "items": {
+                        "type": "string"
+                      },
+                      "minItems": 1,
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "programs"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "toolchains": {
+          "description": "Toolchains to install or find.",
+          "items": {
+            "additionalProperties": false,
+            "description": "A toolchain that ADiva downloads and installs when you ask for it, or finds on the computer. At most 8.",
+            "properties": {
+              "detect": {
+                "additionalProperties": false,
+                "description": "Where it is when ADiva did not install it.",
+                "properties": {
+                  "env": {
+                    "description": "Variables of yours that name its folder.",
+                    "examples": [
+                      [
+                        "BOARD_SDK"
+                      ]
+                    ],
+                    "items": {
+                      "pattern": "^[^=\\x00]+$",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "linux": {
+                    "default": [],
+                    "description": "Folders where it usually is on Linux: whole paths, or below `~/`.",
+                    "examples": [
+                      [
+                        "~/board-sdk"
+                      ]
+                    ],
+                    "items": {
+                      "pattern": "\\S",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "macos": {
+                    "default": [],
+                    "description": "The same on macOS.",
+                    "examples": [
+                      [
+                        "~/Library/board-sdk"
+                      ]
+                    ],
+                    "items": {
+                      "pattern": "\\S",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "needs": {
+                    "description": "Files or folders that are in it. A folder without them is passed over. Of `\"tools|bin\"`, one is enough.",
+                    "examples": [
+                      [
+                        "tools"
+                      ]
+                    ],
+                    "items": {
+                      "pattern": "^[^/\\\\:][^\\\\:]*$",
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "type": "array"
+                  },
+                  "sets": {
+                    "description": "The variable that names the folder in use to builds and agents.",
+                    "examples": [
+                      "BOARD_SDK"
+                    ],
+                    "maxLength": 100,
+                    "pattern": "^[A-Z_][A-Z0-9_]*$",
+                    "type": "string"
+                  },
+                  "windows": {
+                    "default": [],
+                    "description": "The same on Windows, where `%NAME%/` is a variable.",
+                    "examples": [
+                      [
+                        "%LOCALAPPDATA%/board-sdk"
+                      ]
+                    ],
+                    "items": {
+                      "pattern": "\\S",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "needs"
+                ],
+                "type": "object"
+              },
+              "homepage": {
+                "description": "Its web page.",
+                "examples": [
+                  "https://example.com/sdk"
+                ],
+                "pattern": "^\\s*https?://",
+                "type": "string"
+              },
+              "id": {
+                "description": "The name of its folder: `a-z`, `0-9` and `-`.",
+                "examples": [
+                  "board-sdk"
+                ],
+                "maxLength": 64,
+                "pattern": "^[a-z][a-z0-9-]{0,63}$",
+                "type": "string"
+              },
+              "licence": {
+                "additionalProperties": false,
+                "description": "Its licence.",
+                "properties": {
+                  "spdx": {
+                    "description": "An SPDX expression, or `LicenseRef-` and a name for another licence.",
+                    "examples": [
+                      "Apache-2.0"
+                    ],
+                    "maxLength": 200,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  "url": {
+                    "description": "Where its text is.",
+                    "examples": [
+                      "https://example.com/licence"
+                    ],
+                    "pattern": "^\\s*https?://",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "spdx",
+                  "url"
+                ],
+                "type": "object"
+              },
+              "licence_acceptance_required": {
+                "default": false,
+                "description": "The licence is shown, and has to be accepted before the download.",
+                "examples": [
+                  true
+                ],
+                "type": "boolean"
+              },
+              "name": {
+                "description": "The name you see.",
+                "examples": [
+                  "Board SDK"
+                ],
+                "maxLength": 64,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "platforms": {
+                "additionalProperties": false,
+                "description": "What is downloaded, for each system. `any` is for all that have none of their own.",
+                "minProperties": 1,
+                "properties": {
+                  "any": {
+                    "additionalProperties": false,
+                    "description": "The download for one system, and what is done with it.",
+                    "properties": {
+                      "archive": {
+                        "description": "What it is. A `file` is kept as it is.",
+                        "enum": [
+                          "zip",
+                          "tar.gz",
+                          "file"
+                        ],
+                        "examples": [
+                          "zip"
+                        ],
+                        "type": "string"
+                      },
+                      "bin": {
+                        "default": [],
+                        "description": "The folders whose programs are on `PATH`.",
+                        "examples": [
+                          [
+                            "tools/bin"
+                          ]
+                        ],
+                        "items": {
+                          "pattern": "^[^/\\\\:][^\\\\:]*$",
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "env": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "default": {},
+                        "description": "Variables that name a folder of it to builds and agents.",
+                        "examples": [
+                          {
+                            "BOARD_SDK": "."
+                          }
+                        ],
+                        "type": "object"
+                      },
+                      "extract_to": {
+                        "description": "The folder it goes into, below that of the toolchain.",
+                        "examples": [
+                          "tools"
+                        ],
+                        "pattern": "^[^/\\\\:][^\\\\:]*$",
+                        "type": "string"
+                      },
+                      "post_install": {
+                        "description": "Programs of the download that finish the installation.",
+                        "items": {
+                          "additionalProperties": false,
+                          "description": "A program of the download that runs once after it was unpacked. ADiva shows it before the extension is approved.",
+                          "properties": {
+                            "args": {
+                              "default": [],
+                              "description": "Its arguments. `{install}` is the toolchain's folder.",
+                              "examples": [
+                                [
+                                  "--into={install}"
+                                ]
+                              ],
+                              "items": {
+                                "type": "string"
+                              },
+                              "type": "array"
+                            },
+                            "env": {
+                              "additionalProperties": {
+                                "type": "string"
+                              },
+                              "default": {},
+                              "description": "Variables for this program.",
+                              "examples": [
+                                {
+                                  "BOARD_SETUP": "quiet"
+                                }
+                              ],
+                              "type": "object"
+                            },
+                            "makes": {
+                              "default": [],
+                              "description": "The folders it makes. When it did not end well, what is left of them is removed before it runs again.",
+                              "examples": [
+                                [
+                                  "packages"
+                                ]
+                              ],
+                              "items": {
+                                "pattern": "^[^/\\\\:][^\\\\:]*$",
+                                "type": "string"
+                              },
+                              "type": "array"
+                            },
+                            "program": {
+                              "description": "The program, below the toolchain's folder.",
+                              "examples": [
+                                "tools/bin/setup"
+                              ],
+                              "pattern": "^[^/\\\\:][^\\\\:]*$",
+                              "type": "string"
+                            },
+                            "stdin": {
+                              "description": "What it reads from its input.",
+                              "examples": [
+                                "y\n"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "program"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      "sha256": {
+                        "description": "The SHA-256 of the file, 64 hexadecimal digits in lowercase.",
+                        "examples": [
+                          "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+                        ],
+                        "pattern": "^[0-9a-f]{64}$",
+                        "type": "string"
+                      },
+                      "size": {
+                        "description": "Its size in bytes.",
+                        "examples": [
+                          1048576
+                        ],
+                        "minimum": 1,
+                        "type": "integer"
+                      },
+                      "strip_prefix": {
+                        "description": "The folder at its top that is left out. Not for a `file`.",
+                        "examples": [
+                          "sdk-2.1"
+                        ],
+                        "pattern": "^[^/\\\\:][^\\\\:]*$",
+                        "type": "string"
+                      },
+                      "url": {
+                        "description": "Its address, with `https`.",
+                        "examples": [
+                          "https://example.com/sdk-2.1.zip"
+                        ],
+                        "pattern": "^\\s*https?://",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "url",
+                      "sha256",
+                      "size",
+                      "archive"
+                    ],
+                    "type": "object"
+                  },
+                  "linux-aarch64": {
+                    "additionalProperties": false,
+                    "description": "The download for one system, and what is done with it.",
+                    "properties": {
+                      "archive": {
+                        "description": "What it is. A `file` is kept as it is.",
+                        "enum": [
+                          "zip",
+                          "tar.gz",
+                          "file"
+                        ],
+                        "examples": [
+                          "zip"
+                        ],
+                        "type": "string"
+                      },
+                      "bin": {
+                        "default": [],
+                        "description": "The folders whose programs are on `PATH`.",
+                        "examples": [
+                          [
+                            "tools/bin"
+                          ]
+                        ],
+                        "items": {
+                          "pattern": "^[^/\\\\:][^\\\\:]*$",
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "env": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "default": {},
+                        "description": "Variables that name a folder of it to builds and agents.",
+                        "examples": [
+                          {
+                            "BOARD_SDK": "."
+                          }
+                        ],
+                        "type": "object"
+                      },
+                      "extract_to": {
+                        "description": "The folder it goes into, below that of the toolchain.",
+                        "examples": [
+                          "tools"
+                        ],
+                        "pattern": "^[^/\\\\:][^\\\\:]*$",
+                        "type": "string"
+                      },
+                      "post_install": {
+                        "description": "Programs of the download that finish the installation.",
+                        "items": {
+                          "additionalProperties": false,
+                          "description": "A program of the download that runs once after it was unpacked. ADiva shows it before the extension is approved.",
+                          "properties": {
+                            "args": {
+                              "default": [],
+                              "description": "Its arguments. `{install}` is the toolchain's folder.",
+                              "examples": [
+                                [
+                                  "--into={install}"
+                                ]
+                              ],
+                              "items": {
+                                "type": "string"
+                              },
+                              "type": "array"
+                            },
+                            "env": {
+                              "additionalProperties": {
+                                "type": "string"
+                              },
+                              "default": {},
+                              "description": "Variables for this program.",
+                              "examples": [
+                                {
+                                  "BOARD_SETUP": "quiet"
+                                }
+                              ],
+                              "type": "object"
+                            },
+                            "makes": {
+                              "default": [],
+                              "description": "The folders it makes. When it did not end well, what is left of them is removed before it runs again.",
+                              "examples": [
+                                [
+                                  "packages"
+                                ]
+                              ],
+                              "items": {
+                                "pattern": "^[^/\\\\:][^\\\\:]*$",
+                                "type": "string"
+                              },
+                              "type": "array"
+                            },
+                            "program": {
+                              "description": "The program, below the toolchain's folder.",
+                              "examples": [
+                                "tools/bin/setup"
+                              ],
+                              "pattern": "^[^/\\\\:][^\\\\:]*$",
+                              "type": "string"
+                            },
+                            "stdin": {
+                              "description": "What it reads from its input.",
+                              "examples": [
+                                "y\n"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "program"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      "sha256": {
+                        "description": "The SHA-256 of the file, 64 hexadecimal digits in lowercase.",
+                        "examples": [
+                          "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+                        ],
+                        "pattern": "^[0-9a-f]{64}$",
+                        "type": "string"
+                      },
+                      "size": {
+                        "description": "Its size in bytes.",
+                        "examples": [
+                          1048576
+                        ],
+                        "minimum": 1,
+                        "type": "integer"
+                      },
+                      "strip_prefix": {
+                        "description": "The folder at its top that is left out. Not for a `file`.",
+                        "examples": [
+                          "sdk-2.1"
+                        ],
+                        "pattern": "^[^/\\\\:][^\\\\:]*$",
+                        "type": "string"
+                      },
+                      "url": {
+                        "description": "Its address, with `https`.",
+                        "examples": [
+                          "https://example.com/sdk-2.1.zip"
+                        ],
+                        "pattern": "^\\s*https?://",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "url",
+                      "sha256",
+                      "size",
+                      "archive"
+                    ],
+                    "type": "object"
+                  },
+                  "linux-x86_64": {
+                    "additionalProperties": false,
+                    "description": "The download for one system, and what is done with it.",
+                    "properties": {
+                      "archive": {
+                        "description": "What it is. A `file` is kept as it is.",
+                        "enum": [
+                          "zip",
+                          "tar.gz",
+                          "file"
+                        ],
+                        "examples": [
+                          "zip"
+                        ],
+                        "type": "string"
+                      },
+                      "bin": {
+                        "default": [],
+                        "description": "The folders whose programs are on `PATH`.",
+                        "examples": [
+                          [
+                            "tools/bin"
+                          ]
+                        ],
+                        "items": {
+                          "pattern": "^[^/\\\\:][^\\\\:]*$",
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "env": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "default": {},
+                        "description": "Variables that name a folder of it to builds and agents.",
+                        "examples": [
+                          {
+                            "BOARD_SDK": "."
+                          }
+                        ],
+                        "type": "object"
+                      },
+                      "extract_to": {
+                        "description": "The folder it goes into, below that of the toolchain.",
+                        "examples": [
+                          "tools"
+                        ],
+                        "pattern": "^[^/\\\\:][^\\\\:]*$",
+                        "type": "string"
+                      },
+                      "post_install": {
+                        "description": "Programs of the download that finish the installation.",
+                        "items": {
+                          "additionalProperties": false,
+                          "description": "A program of the download that runs once after it was unpacked. ADiva shows it before the extension is approved.",
+                          "properties": {
+                            "args": {
+                              "default": [],
+                              "description": "Its arguments. `{install}` is the toolchain's folder.",
+                              "examples": [
+                                [
+                                  "--into={install}"
+                                ]
+                              ],
+                              "items": {
+                                "type": "string"
+                              },
+                              "type": "array"
+                            },
+                            "env": {
+                              "additionalProperties": {
+                                "type": "string"
+                              },
+                              "default": {},
+                              "description": "Variables for this program.",
+                              "examples": [
+                                {
+                                  "BOARD_SETUP": "quiet"
+                                }
+                              ],
+                              "type": "object"
+                            },
+                            "makes": {
+                              "default": [],
+                              "description": "The folders it makes. When it did not end well, what is left of them is removed before it runs again.",
+                              "examples": [
+                                [
+                                  "packages"
+                                ]
+                              ],
+                              "items": {
+                                "pattern": "^[^/\\\\:][^\\\\:]*$",
+                                "type": "string"
+                              },
+                              "type": "array"
+                            },
+                            "program": {
+                              "description": "The program, below the toolchain's folder.",
+                              "examples": [
+                                "tools/bin/setup"
+                              ],
+                              "pattern": "^[^/\\\\:][^\\\\:]*$",
+                              "type": "string"
+                            },
+                            "stdin": {
+                              "description": "What it reads from its input.",
+                              "examples": [
+                                "y\n"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "program"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      "sha256": {
+                        "description": "The SHA-256 of the file, 64 hexadecimal digits in lowercase.",
+                        "examples": [
+                          "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+                        ],
+                        "pattern": "^[0-9a-f]{64}$",
+                        "type": "string"
+                      },
+                      "size": {
+                        "description": "Its size in bytes.",
+                        "examples": [
+                          1048576
+                        ],
+                        "minimum": 1,
+                        "type": "integer"
+                      },
+                      "strip_prefix": {
+                        "description": "The folder at its top that is left out. Not for a `file`.",
+                        "examples": [
+                          "sdk-2.1"
+                        ],
+                        "pattern": "^[^/\\\\:][^\\\\:]*$",
+                        "type": "string"
+                      },
+                      "url": {
+                        "description": "Its address, with `https`.",
+                        "examples": [
+                          "https://example.com/sdk-2.1.zip"
+                        ],
+                        "pattern": "^\\s*https?://",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "url",
+                      "sha256",
+                      "size",
+                      "archive"
+                    ],
+                    "type": "object"
+                  },
+                  "macos-aarch64": {
+                    "additionalProperties": false,
+                    "description": "The download for one system, and what is done with it.",
+                    "properties": {
+                      "archive": {
+                        "description": "What it is. A `file` is kept as it is.",
+                        "enum": [
+                          "zip",
+                          "tar.gz",
+                          "file"
+                        ],
+                        "examples": [
+                          "zip"
+                        ],
+                        "type": "string"
+                      },
+                      "bin": {
+                        "default": [],
+                        "description": "The folders whose programs are on `PATH`.",
+                        "examples": [
+                          [
+                            "tools/bin"
+                          ]
+                        ],
+                        "items": {
+                          "pattern": "^[^/\\\\:][^\\\\:]*$",
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "env": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "default": {},
+                        "description": "Variables that name a folder of it to builds and agents.",
+                        "examples": [
+                          {
+                            "BOARD_SDK": "."
+                          }
+                        ],
+                        "type": "object"
+                      },
+                      "extract_to": {
+                        "description": "The folder it goes into, below that of the toolchain.",
+                        "examples": [
+                          "tools"
+                        ],
+                        "pattern": "^[^/\\\\:][^\\\\:]*$",
+                        "type": "string"
+                      },
+                      "post_install": {
+                        "description": "Programs of the download that finish the installation.",
+                        "items": {
+                          "additionalProperties": false,
+                          "description": "A program of the download that runs once after it was unpacked. ADiva shows it before the extension is approved.",
+                          "properties": {
+                            "args": {
+                              "default": [],
+                              "description": "Its arguments. `{install}` is the toolchain's folder.",
+                              "examples": [
+                                [
+                                  "--into={install}"
+                                ]
+                              ],
+                              "items": {
+                                "type": "string"
+                              },
+                              "type": "array"
+                            },
+                            "env": {
+                              "additionalProperties": {
+                                "type": "string"
+                              },
+                              "default": {},
+                              "description": "Variables for this program.",
+                              "examples": [
+                                {
+                                  "BOARD_SETUP": "quiet"
+                                }
+                              ],
+                              "type": "object"
+                            },
+                            "makes": {
+                              "default": [],
+                              "description": "The folders it makes. When it did not end well, what is left of them is removed before it runs again.",
+                              "examples": [
+                                [
+                                  "packages"
+                                ]
+                              ],
+                              "items": {
+                                "pattern": "^[^/\\\\:][^\\\\:]*$",
+                                "type": "string"
+                              },
+                              "type": "array"
+                            },
+                            "program": {
+                              "description": "The program, below the toolchain's folder.",
+                              "examples": [
+                                "tools/bin/setup"
+                              ],
+                              "pattern": "^[^/\\\\:][^\\\\:]*$",
+                              "type": "string"
+                            },
+                            "stdin": {
+                              "description": "What it reads from its input.",
+                              "examples": [
+                                "y\n"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "program"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      "sha256": {
+                        "description": "The SHA-256 of the file, 64 hexadecimal digits in lowercase.",
+                        "examples": [
+                          "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+                        ],
+                        "pattern": "^[0-9a-f]{64}$",
+                        "type": "string"
+                      },
+                      "size": {
+                        "description": "Its size in bytes.",
+                        "examples": [
+                          1048576
+                        ],
+                        "minimum": 1,
+                        "type": "integer"
+                      },
+                      "strip_prefix": {
+                        "description": "The folder at its top that is left out. Not for a `file`.",
+                        "examples": [
+                          "sdk-2.1"
+                        ],
+                        "pattern": "^[^/\\\\:][^\\\\:]*$",
+                        "type": "string"
+                      },
+                      "url": {
+                        "description": "Its address, with `https`.",
+                        "examples": [
+                          "https://example.com/sdk-2.1.zip"
+                        ],
+                        "pattern": "^\\s*https?://",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "url",
+                      "sha256",
+                      "size",
+                      "archive"
+                    ],
+                    "type": "object"
+                  },
+                  "macos-x86_64": {
+                    "additionalProperties": false,
+                    "description": "The download for one system, and what is done with it.",
+                    "properties": {
+                      "archive": {
+                        "description": "What it is. A `file` is kept as it is.",
+                        "enum": [
+                          "zip",
+                          "tar.gz",
+                          "file"
+                        ],
+                        "examples": [
+                          "zip"
+                        ],
+                        "type": "string"
+                      },
+                      "bin": {
+                        "default": [],
+                        "description": "The folders whose programs are on `PATH`.",
+                        "examples": [
+                          [
+                            "tools/bin"
+                          ]
+                        ],
+                        "items": {
+                          "pattern": "^[^/\\\\:][^\\\\:]*$",
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "env": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "default": {},
+                        "description": "Variables that name a folder of it to builds and agents.",
+                        "examples": [
+                          {
+                            "BOARD_SDK": "."
+                          }
+                        ],
+                        "type": "object"
+                      },
+                      "extract_to": {
+                        "description": "The folder it goes into, below that of the toolchain.",
+                        "examples": [
+                          "tools"
+                        ],
+                        "pattern": "^[^/\\\\:][^\\\\:]*$",
+                        "type": "string"
+                      },
+                      "post_install": {
+                        "description": "Programs of the download that finish the installation.",
+                        "items": {
+                          "additionalProperties": false,
+                          "description": "A program of the download that runs once after it was unpacked. ADiva shows it before the extension is approved.",
+                          "properties": {
+                            "args": {
+                              "default": [],
+                              "description": "Its arguments. `{install}` is the toolchain's folder.",
+                              "examples": [
+                                [
+                                  "--into={install}"
+                                ]
+                              ],
+                              "items": {
+                                "type": "string"
+                              },
+                              "type": "array"
+                            },
+                            "env": {
+                              "additionalProperties": {
+                                "type": "string"
+                              },
+                              "default": {},
+                              "description": "Variables for this program.",
+                              "examples": [
+                                {
+                                  "BOARD_SETUP": "quiet"
+                                }
+                              ],
+                              "type": "object"
+                            },
+                            "makes": {
+                              "default": [],
+                              "description": "The folders it makes. When it did not end well, what is left of them is removed before it runs again.",
+                              "examples": [
+                                [
+                                  "packages"
+                                ]
+                              ],
+                              "items": {
+                                "pattern": "^[^/\\\\:][^\\\\:]*$",
+                                "type": "string"
+                              },
+                              "type": "array"
+                            },
+                            "program": {
+                              "description": "The program, below the toolchain's folder.",
+                              "examples": [
+                                "tools/bin/setup"
+                              ],
+                              "pattern": "^[^/\\\\:][^\\\\:]*$",
+                              "type": "string"
+                            },
+                            "stdin": {
+                              "description": "What it reads from its input.",
+                              "examples": [
+                                "y\n"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "program"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      "sha256": {
+                        "description": "The SHA-256 of the file, 64 hexadecimal digits in lowercase.",
+                        "examples": [
+                          "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+                        ],
+                        "pattern": "^[0-9a-f]{64}$",
+                        "type": "string"
+                      },
+                      "size": {
+                        "description": "Its size in bytes.",
+                        "examples": [
+                          1048576
+                        ],
+                        "minimum": 1,
+                        "type": "integer"
+                      },
+                      "strip_prefix": {
+                        "description": "The folder at its top that is left out. Not for a `file`.",
+                        "examples": [
+                          "sdk-2.1"
+                        ],
+                        "pattern": "^[^/\\\\:][^\\\\:]*$",
+                        "type": "string"
+                      },
+                      "url": {
+                        "description": "Its address, with `https`.",
+                        "examples": [
+                          "https://example.com/sdk-2.1.zip"
+                        ],
+                        "pattern": "^\\s*https?://",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "url",
+                      "sha256",
+                      "size",
+                      "archive"
+                    ],
+                    "type": "object"
+                  },
+                  "windows-aarch64": {
+                    "additionalProperties": false,
+                    "description": "The download for one system, and what is done with it.",
+                    "properties": {
+                      "archive": {
+                        "description": "What it is. A `file` is kept as it is.",
+                        "enum": [
+                          "zip",
+                          "tar.gz",
+                          "file"
+                        ],
+                        "examples": [
+                          "zip"
+                        ],
+                        "type": "string"
+                      },
+                      "bin": {
+                        "default": [],
+                        "description": "The folders whose programs are on `PATH`.",
+                        "examples": [
+                          [
+                            "tools/bin"
+                          ]
+                        ],
+                        "items": {
+                          "pattern": "^[^/\\\\:][^\\\\:]*$",
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "env": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "default": {},
+                        "description": "Variables that name a folder of it to builds and agents.",
+                        "examples": [
+                          {
+                            "BOARD_SDK": "."
+                          }
+                        ],
+                        "type": "object"
+                      },
+                      "extract_to": {
+                        "description": "The folder it goes into, below that of the toolchain.",
+                        "examples": [
+                          "tools"
+                        ],
+                        "pattern": "^[^/\\\\:][^\\\\:]*$",
+                        "type": "string"
+                      },
+                      "post_install": {
+                        "description": "Programs of the download that finish the installation.",
+                        "items": {
+                          "additionalProperties": false,
+                          "description": "A program of the download that runs once after it was unpacked. ADiva shows it before the extension is approved.",
+                          "properties": {
+                            "args": {
+                              "default": [],
+                              "description": "Its arguments. `{install}` is the toolchain's folder.",
+                              "examples": [
+                                [
+                                  "--into={install}"
+                                ]
+                              ],
+                              "items": {
+                                "type": "string"
+                              },
+                              "type": "array"
+                            },
+                            "env": {
+                              "additionalProperties": {
+                                "type": "string"
+                              },
+                              "default": {},
+                              "description": "Variables for this program.",
+                              "examples": [
+                                {
+                                  "BOARD_SETUP": "quiet"
+                                }
+                              ],
+                              "type": "object"
+                            },
+                            "makes": {
+                              "default": [],
+                              "description": "The folders it makes. When it did not end well, what is left of them is removed before it runs again.",
+                              "examples": [
+                                [
+                                  "packages"
+                                ]
+                              ],
+                              "items": {
+                                "pattern": "^[^/\\\\:][^\\\\:]*$",
+                                "type": "string"
+                              },
+                              "type": "array"
+                            },
+                            "program": {
+                              "description": "The program, below the toolchain's folder.",
+                              "examples": [
+                                "tools/bin/setup"
+                              ],
+                              "pattern": "^[^/\\\\:][^\\\\:]*$",
+                              "type": "string"
+                            },
+                            "stdin": {
+                              "description": "What it reads from its input.",
+                              "examples": [
+                                "y\n"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "program"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      "sha256": {
+                        "description": "The SHA-256 of the file, 64 hexadecimal digits in lowercase.",
+                        "examples": [
+                          "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+                        ],
+                        "pattern": "^[0-9a-f]{64}$",
+                        "type": "string"
+                      },
+                      "size": {
+                        "description": "Its size in bytes.",
+                        "examples": [
+                          1048576
+                        ],
+                        "minimum": 1,
+                        "type": "integer"
+                      },
+                      "strip_prefix": {
+                        "description": "The folder at its top that is left out. Not for a `file`.",
+                        "examples": [
+                          "sdk-2.1"
+                        ],
+                        "pattern": "^[^/\\\\:][^\\\\:]*$",
+                        "type": "string"
+                      },
+                      "url": {
+                        "description": "Its address, with `https`.",
+                        "examples": [
+                          "https://example.com/sdk-2.1.zip"
+                        ],
+                        "pattern": "^\\s*https?://",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "url",
+                      "sha256",
+                      "size",
+                      "archive"
+                    ],
+                    "type": "object"
+                  },
+                  "windows-x86_64": {
+                    "additionalProperties": false,
+                    "description": "The download for one system, and what is done with it.",
+                    "properties": {
+                      "archive": {
+                        "description": "What it is. A `file` is kept as it is.",
+                        "enum": [
+                          "zip",
+                          "tar.gz",
+                          "file"
+                        ],
+                        "examples": [
+                          "zip"
+                        ],
+                        "type": "string"
+                      },
+                      "bin": {
+                        "default": [],
+                        "description": "The folders whose programs are on `PATH`.",
+                        "examples": [
+                          [
+                            "tools/bin"
+                          ]
+                        ],
+                        "items": {
+                          "pattern": "^[^/\\\\:][^\\\\:]*$",
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "env": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "default": {},
+                        "description": "Variables that name a folder of it to builds and agents.",
+                        "examples": [
+                          {
+                            "BOARD_SDK": "."
+                          }
+                        ],
+                        "type": "object"
+                      },
+                      "extract_to": {
+                        "description": "The folder it goes into, below that of the toolchain.",
+                        "examples": [
+                          "tools"
+                        ],
+                        "pattern": "^[^/\\\\:][^\\\\:]*$",
+                        "type": "string"
+                      },
+                      "post_install": {
+                        "description": "Programs of the download that finish the installation.",
+                        "items": {
+                          "additionalProperties": false,
+                          "description": "A program of the download that runs once after it was unpacked. ADiva shows it before the extension is approved.",
+                          "properties": {
+                            "args": {
+                              "default": [],
+                              "description": "Its arguments. `{install}` is the toolchain's folder.",
+                              "examples": [
+                                [
+                                  "--into={install}"
+                                ]
+                              ],
+                              "items": {
+                                "type": "string"
+                              },
+                              "type": "array"
+                            },
+                            "env": {
+                              "additionalProperties": {
+                                "type": "string"
+                              },
+                              "default": {},
+                              "description": "Variables for this program.",
+                              "examples": [
+                                {
+                                  "BOARD_SETUP": "quiet"
+                                }
+                              ],
+                              "type": "object"
+                            },
+                            "makes": {
+                              "default": [],
+                              "description": "The folders it makes. When it did not end well, what is left of them is removed before it runs again.",
+                              "examples": [
+                                [
+                                  "packages"
+                                ]
+                              ],
+                              "items": {
+                                "pattern": "^[^/\\\\:][^\\\\:]*$",
+                                "type": "string"
+                              },
+                              "type": "array"
+                            },
+                            "program": {
+                              "description": "The program, below the toolchain's folder.",
+                              "examples": [
+                                "tools/bin/setup"
+                              ],
+                              "pattern": "^[^/\\\\:][^\\\\:]*$",
+                              "type": "string"
+                            },
+                            "stdin": {
+                              "description": "What it reads from its input.",
+                              "examples": [
+                                "y\n"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "program"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      "sha256": {
+                        "description": "The SHA-256 of the file, 64 hexadecimal digits in lowercase.",
+                        "examples": [
+                          "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+                        ],
+                        "pattern": "^[0-9a-f]{64}$",
+                        "type": "string"
+                      },
+                      "size": {
+                        "description": "Its size in bytes.",
+                        "examples": [
+                          1048576
+                        ],
+                        "minimum": 1,
+                        "type": "integer"
+                      },
+                      "strip_prefix": {
+                        "description": "The folder at its top that is left out. Not for a `file`.",
+                        "examples": [
+                          "sdk-2.1"
+                        ],
+                        "pattern": "^[^/\\\\:][^\\\\:]*$",
+                        "type": "string"
+                      },
+                      "url": {
+                        "description": "Its address, with `https`.",
+                        "examples": [
+                          "https://example.com/sdk-2.1.zip"
+                        ],
+                        "pattern": "^\\s*https?://",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "url",
+                      "sha256",
+                      "size",
+                      "archive"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "type": "object"
+              },
+              "provides": {
+                "description": "The programs it brings. They come after ADiva's own on `PATH`.",
+                "examples": [
+                  [
+                    "boardc"
+                  ]
+                ],
+                "items": {
+                  "pattern": "^[A-Za-z0-9_+][A-Za-z0-9._+-]*$",
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "requires": {
+                "default": [],
+                "description": "Programs it needs from another toolchain.",
+                "examples": [
+                  [
+                    "java"
+                  ]
+                ],
+                "items": {
+                  "pattern": "^[A-Za-z0-9_+][A-Za-z0-9._+-]*$",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "version": {
+                "description": "The version that these addresses bring.",
+                "examples": [
+                  "2.1"
+                ],
+                "maxLength": 64,
+                "pattern": "^[A-Za-z0-9_+-][A-Za-z0-9._+-]{0,63}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "version",
+              "licence",
+              "provides",
+              "platforms"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "views": {
+          "description": "Windows of the extension, at most 20.",
+          "items": {
+            "additionalProperties": false,
+            "description": "A window that the extension's program fills, so it needs `[program]`.",
+            "properties": {
+              "agents": {
+                "description": "What agents may do with it: nothing, read its text, or press its buttons that are for agents too. With `tool:<name>`, they read it with that tool of the extension.",
+                "examples": [
+                  "read"
+                ],
+                "pattern": "^(none|read|use|tool:.+)$",
+                "type": "string"
+              },
+              "icon": {
+                "description": "The name of one of ADiva's icons, or an `.svg` file of the extension of at most 64 KB.",
+                "examples": [
+                  "cpu"
+                ],
+                "pattern": "^([a-z0-9-]+|[^/\\\\:][^\\\\:]*\\.svg)$",
+                "type": "string"
+              },
+              "id": {
+                "description": "What the program calls it.",
+                "examples": [
+                  "board"
+                ],
+                "maxLength": 64,
+                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+                "type": "string"
+              },
+              "offered": {
+                "default": [],
+                "description": "Its button is there when one of these is so; always, when the list is empty.",
+                "examples": [
+                  [
+                    "project:board"
+                  ]
+                ],
+                "items": {
+                  "pattern": "^(not:)?(trusted|(project|run_type):[a-z0-9][a-z0-9._+-]{0,63}|state:[a-z][a-z0-9_]{0,63})$",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "place": {
+                "description": "Where it opens. `settings` is a group on the extension's page in Settings, `dialog` a dialog that opens when you pressed something.",
+                "enum": [
+                  "left",
+                  "bottom",
+                  "right",
+                  "settings",
+                  "dialog"
+                ],
+                "examples": [
+                  "bottom"
+                ],
+                "type": "string"
+              },
+              "title": {
+                "description": "Its name, or `%key%` for a text of `locales/`.",
+                "examples": [
+                  "Board"
+                ],
+                "maxLength": 100,
+                "pattern": "\\S",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "place",
+              "title",
+              "icon",
+              "agents"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "extension": {
+      "additionalProperties": false,
+      "description": "Who the extension is.",
+      "properties": {
+        "categories": {
+          "default": [],
+          "description": "Under which filters of the Extensions page it is listed. Left out, ADiva takes them from what the extension adds.",
+          "examples": [
+            [
+              "languages"
+            ]
+          ],
+          "items": {
+            "enum": [
+              "languages",
+              "model-providers",
+              "debuggers",
+              "project-templates",
+              "agents",
+              "mcp-servers",
+              "commands",
+              "prompts",
+              "other"
+            ],
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "description": {
+          "default": "",
+          "description": "What it does.",
+          "examples": [
+            "Zig files."
+          ],
+          "maxLength": 1000,
+          "type": "string"
+        },
+        "icon": {
+          "description": "A `.png` or `.svg` file in the extension.",
+          "examples": [
+            "icon.svg"
+          ],
+          "pattern": "^[^/\\\\:][^\\\\:]*\\.(png|svg)$",
+          "type": "string"
+        },
+        "id": {
+          "description": "Two or more parts of `a-z`, `0-9` and `-`, separated by dots. It is also the name of the installed folder.",
+          "examples": [
+            "com.example.zig"
+          ],
+          "maxLength": 128,
+          "pattern": "^[a-z]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$",
+          "type": "string"
+        },
+        "min_adiva_version": {
+          "description": "An older ADiva refuses the extension and says so. Set it to the ADiva you tried the extension with.",
+          "examples": [
+            "1.0.0"
+          ],
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+([-+][0-9A-Za-z.+-]+)?$",
+          "type": "string"
+        },
+        "name": {
+          "description": "The name shown in Settings.",
+          "examples": [
+            "Zig"
+          ],
+          "maxLength": 64,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "publisher": {
+          "description": "Your name or your company's. ADiva does not check it.",
+          "examples": [
+            "Example"
+          ],
+          "maxLength": 64,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "version": {
+          "description": "Three numbers: `1.2.0`, not `1.2`.",
+          "examples": [
+            "0.1.0"
+          ],
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+([-+][0-9A-Za-z.+-]+)?$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "version",
+        "publisher"
+      ],
+      "type": "object"
+    },
+    "program": {
+      "additionalProperties": false,
+      "description": "The program that runs beside ADiva.",
+      "properties": {
+        "args": {
+          "default": [],
+          "description": "Its arguments, one per entry. No shell reads them. `${setting:KEY}` is a setting of the extension.",
+          "examples": [
+            [
+              "--check"
+            ]
+          ],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "before_trust": {
+          "default": false,
+          "description": "It also runs while a folder is open that you do not trust. It hears nothing of that folder.",
+          "examples": [
+            true
+          ],
+          "type": "boolean"
+        },
+        "env_passthrough": {
+          "default": [],
+          "description": "Variables of your environment it is given. Without them it has only the common ones, such as `PATH` and `HOME`.",
+          "examples": [
+            [
+              "BOARD_HOME"
+            ]
+          ],
+          "items": {
+            "pattern": "^[^=\\x00]+$",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "linux": {
+          "additionalProperties": false,
+          "description": "What is different on this system.",
+          "properties": {
+            "args": {
+              "description": "All its arguments on this system.",
+              "examples": [
+                [
+                  "--check"
+                ]
+              ],
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "run": {
+              "description": "The program on this system.",
+              "examples": [
+                "${extension}/bin/board.exe"
+              ],
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "macos": {
+          "additionalProperties": false,
+          "description": "What is different on this system.",
+          "properties": {
+            "args": {
+              "description": "All its arguments on this system.",
+              "examples": [
+                [
+                  "--check"
+                ]
+              ],
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "run": {
+              "description": "The program on this system.",
+              "examples": [
+                "${extension}/bin/board.exe"
+              ],
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "protocol": {
+          "description": "The version of the protocol it speaks.",
+          "examples": [
+            1
+          ],
+          "maximum": 1,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "run": {
+          "description": "A program on `PATH`, an absolute path, or a file of the extension: `${extension}/bin/tool`.",
+          "examples": [
+            "${extension}/bin/board"
+          ],
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "windows": {
+          "additionalProperties": false,
+          "description": "What is different on this system.",
+          "properties": {
+            "args": {
+              "description": "All its arguments on this system.",
+              "examples": [
+                [
+                  "--check"
+                ]
+              ],
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "run": {
+              "description": "The program on this system.",
+              "examples": [
+                "${extension}/bin/board.exe"
+              ],
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "run",
+        "protocol"
+      ],
+      "type": "object"
+    },
+    "wasm": {
+      "additionalProperties": false,
+      "description": "The WebAssembly component its commands run in.",
+      "properties": {
+        "api_version": {
+          "default": "1",
+          "description": "The WebAssembly API it was built for. This ADiva has 1.2.",
+          "examples": [
+            "1.2"
+          ],
+          "pattern": "^[0-9]+(\\.[0-9]+)?$",
+          "type": "string"
+        },
+        "capabilities": {
+          "additionalProperties": false,
+          "description": "What the component may do.",
+          "properties": {
+            "environment": {
+              "default": false,
+              "description": "Read ADiva's folders and versions. Needs `api_version = \"1.1\"`.",
+              "examples": [
+                true
+              ],
+              "type": "boolean"
+            },
+            "log": {
+              "default": false,
+              "description": "Write to ADiva's log.",
+              "examples": [
+                true
+              ],
+              "type": "boolean"
+            },
+            "network": {
+              "default": false,
+              "description": "Always `false`: a component has no network.",
+              "examples": [
+                false
+              ],
+              "type": "boolean"
+            },
+            "notify": {
+              "default": false,
+              "description": "Show notifications.",
+              "examples": [
+                true
+              ],
+              "type": "boolean"
+            },
+            "read_project_files": {
+              "default": false,
+              "description": "Read the project's files.",
+              "examples": [
+                true
+              ],
+              "type": "boolean"
+            },
+            "settings": {
+              "default": false,
+              "description": "Read the extension's settings. Needs `api_version = \"1.2\"`.",
+              "examples": [
+                true
+              ],
+              "type": "boolean"
+            },
+            "write_project_files": {
+              "default": false,
+              "description": "Write the project's files.",
+              "examples": [
+                true
+              ],
+              "type": "boolean"
+            }
+          },
+          "type": "object"
+        },
+        "entry": {
+          "description": "The component: a `.wasm` file of at most 32 MiB.",
+          "examples": [
+            "extension.wasm"
+          ],
+          "pattern": "^[^/\\\\:][^\\\\:]*\\.wasm$",
+          "type": "string"
+        },
+        "sha256": {
+          "description": "The SHA-256 of the component, 64 hexadecimal digits. Another file is then refused.",
+          "pattern": "^[0-9A-Fa-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "entry"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "extension"
+  ],
+  "title": "ADiva extension manifest (adiva-extension.toml)",
+  "type": "object"
+}

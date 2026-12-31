@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: MIT-0
+[extension]
+id = "com.example.csv"
+name = "CSV summary"
+version = "0.1.0"
+publisher = "Example"
+description = "Gives agents a tool that sums up a CSV file. Needs Python 3."
+
+[[contributes.agent_tools]]
+name = "csv_summary"
+description = "Sums up a CSV file: the number of rows, and for each column its name, how many cells are empty and the smallest and largest number."
+kind = "read"
+program = "python3"
+args = ["${extension}/csv_summary.py", "${arg:path}"]
+timeout_secs = 20
+
+[contributes.agent_tools.windows]
+program = "python"
+
+[contributes.agent_tools.input_schema]
+type = "object"
+required = ["path"]
+additionalProperties = false
+
+[contributes.agent_tools.input_schema.properties.path]
+type = "string"
+description = "The CSV file, relative to the project"

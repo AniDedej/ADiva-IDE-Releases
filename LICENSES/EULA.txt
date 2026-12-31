@@ -1,0 +1,87 @@
+ADiva IDE End-User Licence
+Version 1, 24 December 2026
+
+Copyright 2026 AD Developments. All rights reserved.
+
+This licence is between you and AD Developments ("we"). It covers the
+ADiva IDE program and the files that come with it ("ADiva"). By installing
+or using ADiva, you accept it. If you use ADiva for an organisation, you
+accept it for that organisation and confirm that you may.
+
+1. What you may do
+You may install and use ADiva free of charge, on any number of computers,
+for any lawful purpose, private or commercial, paid work included. You may
+make copies for backup, and share unchanged copies inside your
+organisation. The source code of ADiva is not part of this licence.
+
+2. What stays yours
+Your code, your projects and what you make with ADiva are yours. We claim
+no rights in them. This includes what agents and models produce for you
+through ADiva, as far as rights in it exist and their providers' terms
+allow.
+
+3. What you may not do
+Unless we agree in writing, you may not:
+- sell, rent or publish copies of ADiva, or offer it as your own product;
+- change ADiva and give the changed version to others;
+- remove its copyright or licence notices;
+- decompile or reverse engineer it.
+You may link to our download page and show ADiva in articles and videos.
+
+4. Limits of section 3
+Section 3 does not limit any right that the law gives you and that a
+contract cannot take away. It does not limit your rights in the
+open-source parts of ADiva. Where the licence of such a part requires it,
+you may modify ADiva for your own use and reverse engineer it to debug
+those modifications.
+
+5. Open-source parts
+ADiva contains software by others under their own licences. They are
+listed in THIRD_PARTY_NOTICES.md and THIRD_PARTY_LICENSES.txt. For those
+parts, those licences apply instead of this one.
+
+6. Extensions, templates and examples
+Extensions you write are yours. You may sell them and choose their
+licence. The extension interface files, the extension starters, the
+project templates and the example extensions that come with ADiva are
+under the MIT No Attribution licence (MIT-0), not this one.
+
+7. Other products and services
+ADiva can download or work with compilers, language servers, agents, AI
+models and extensions made by others. You use them under your own
+agreement with their makers. They may cost money or receive your data. We
+are not responsible for them.
+
+8. Updates and changes
+We may change ADiva or stop offering it. A new version may come with a new
+licence, which applies to that version and later ones. ADiva shows you
+when its licence has changed.
+
+9. No warranty
+ADiva is provided as it is, without warranty of any kind, as far as the
+law allows. Agents can make mistakes, and can change or delete files.
+Review their work and keep backups.
+
+10. Liability
+As far as the law allows, we are not liable for lost data, lost profit or
+indirect damage from the use of ADiva. Nothing here limits liability that
+the law does not let us limit, or your rights as a consumer.
+
+11. End
+This licence ends if you break it and do not put that right within 30 days
+of our asking. You must then stop using ADiva and delete your copies. You
+may end it at any time by deleting ADiva. Sections 2, 5, 6, 9 and 10
+continue.
+
+12. Law
+This licence does not choose the law of a country. The law that applies is
+the one that applies without such a choice. If you are a consumer, you
+keep the protection of the law of the country you live in. If a part of
+this licence is invalid, the rest stays.
+
+13. Names
+This licence gives no right to the names "ADiva", "ADiva IDE" and "AD
+Developments" or to the logo. You may use the names to say what you are
+talking about, or what your extension works with.
+
+Contact: https://github.com/AniDedej/ADiva-IDE-Releases/issues

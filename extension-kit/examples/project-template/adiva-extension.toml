@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: MIT-0
+[extension]
+id = "com.example.web-page"
+name = "Web page template"
+version = "0.1.0"
+publisher = "Example"
+description = "A New Project template: one web page with a style sheet."
+
+[[contributes.templates]]
+id = "web-page"
+name = "Web page"
+description = "One page and its style sheet, served with Python."
+
+[[contributes.templates.needs]]
+name = "Python"
+programs = ["python3", "python"]
+
+[[contributes.templates.files]]
+path = "index.html"
+source = "files/index.html"
+
+[[contributes.templates.files]]
+path = "style.css"
+source = "files/style.css"
+
+[[contributes.templates.files]]
+path = "README.md"
+source = "files/README.md"

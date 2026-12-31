@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: MIT-0
+[extension]
+id = "com.example.release-prompts"
+name = "Release prompts"
+version = "0.1.0"
+publisher = "Example"
+description = "Two commands for the orchestrator: /commit-message and /release-notes."
+
+[[contributes.prompts]]
+name = "commit-message"
+description = "Suggest a commit message for the uncommitted changes"
+text = '''
+Suggest a commit message for @diff: a first line under 72 characters that says
+what changes, then why. Do not commit.
+'''
+
+[[contributes.prompts]]
+name = "release-notes"
+description = "Write release notes from the changelog"
+argument_hint = "<version>"
+file = "prompts/release-notes.md"

@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: MIT-0
+[extension]
+id = "com.example.log-files"
+name = "Log files"
+version = "0.1.0"
+publisher = "Example"
+description = "A window with the log files of the project: a click shows the last lines of one. Needs Python 3."
+min_adiva_version = "1.6.0"
+
+[program]
+run = "python3"
+args = ["-B", "${extension}/window.py"]
+protocol = 1
+
+[program.windows]
+run = "python"
+
+[[contributes.views]]
+id = "files"
+place = "right"
+title = "%files%"
+icon = "scroll-text"
+agents = "read"
+
+[[contributes.commands]]
+id = "look"
+title = "%look%"
+
+[[contributes.settings]]
+key = "lines"
+type = "integer"
+default = 200
+min = 10
+max = 5000
+title = "%lines%"
+description = "%lines.about%"

@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: MIT-0
+files = "Fichiers journaux"
+look = "Chercher de nouveau les fichiers journaux"
+lines = "Lignes à afficher"
+"lines.about" = "Les dernières d'un fichier."

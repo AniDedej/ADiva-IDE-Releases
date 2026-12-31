@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: MIT-0
+[extension]
+id = "com.example.zig"
+name = "Zig"
+version = "0.1.0"
+publisher = "Example"
+description = "Zig files: highlighting, the zls language server, zig fmt and symbols."
+
+[[contributes.languages]]
+id = "zig"
+name = "Zig"
+extensions = ["zig", "zon"]
+line_comment = "//"
+grammar = "zig"
+
+[contributes.languages.server]
+program = "zls"
+
+[contributes.languages.formatter]
+program = "zig"
+args = ["fmt", "--stdin"]
+extensions = ["zig"]
+
+[contributes.languages.intel]
+definitions = "queries/definitions.scm"

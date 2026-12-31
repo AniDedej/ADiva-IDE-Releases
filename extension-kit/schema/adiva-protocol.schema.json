@@ -1,0 +1,4802 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "The protocol between ADiva and the program of an extension",
+  "description": "One message, the JSON text of a packet without the header `Stream`. Version 1, a preview.",
+  "anyOf": [
+    {
+      "$ref": "#/$defs/from_adiva"
+    },
+    {
+      "$ref": "#/$defs/from_program"
+    }
+  ],
+  "$defs": {
+    "Id": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        {
+          "type": "string"
+        }
+      ],
+      "description": "What a request is known by: ADiva's and this kit's are numbers."
+    },
+    "Hello": {
+      "type": "object",
+      "properties": {
+        "protocol": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0,
+          "description": "The newest protocol that ADiva speaks. It speaks the earlier ones too."
+        },
+        "adiva": {
+          "type": "string",
+          "description": "ADiva's version."
+        },
+        "extension": {
+          "type": "string",
+          "description": "The extension's version, as its manifest has it."
+        },
+        "language": {
+          "type": "string",
+          "description": "The language of ADiva's interface: `en`, `fr`."
+        },
+        "settings": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "The extension's settings, and those of ADiva that an extension can\nread.",
+          "default": {}
+        },
+        "state": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "What the program keeps for the computer, see `SetState`.",
+          "default": {}
+        },
+        "data_dir": {
+          "type": "string",
+          "description": "A folder for the program's own files."
+        }
+      },
+      "required": [
+        "protocol",
+        "adiva",
+        "extension",
+        "language",
+        "data_dir"
+      ],
+      "description": "The first message, which the program answers with a `Welcome` once it\ncan work."
+    },
+    "Welcome": {
+      "type": "object",
+      "properties": {
+        "protocol": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0,
+          "description": "The protocol that the program speaks."
+        },
+        "version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The program's version. ADiva writes in the extension's output when it\nis not the manifest's: one of the two is of another day."
+        }
+      },
+      "required": [
+        "protocol"
+      ]
+    },
+    "ViewEvent": {
+      "type": "object",
+      "properties": {
+        "view": {
+          "type": "string"
+        },
+        "rev": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0,
+          "description": "The revision of the tree it was done in."
+        },
+        "id": {
+          "type": "string",
+          "description": "The part it was done in: a button, a menu, a field, a list, a screen."
+        },
+        "row": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The row, for what was done in a row of a `List`."
+        },
+        "action": {
+          "$ref": "#/$defs/Action"
+        },
+        "value": {
+          "description": "See `Action`."
+        },
+        "fields": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "What the fields of the view hold, by their ids."
+        }
+      },
+      "required": [
+        "view",
+        "rev",
+        "id",
+        "action"
+      ],
+      "description": "The developer did something in a window. It is answered when it is done;\nADiva waits for five seconds."
+    },
+    "Action": {
+      "oneOf": [
+        {
+          "type": "string",
+          "const": "press",
+          "description": "A button. In a row of a list `value` is the button's id, and `id` the\nlist's."
+        },
+        {
+          "type": "string",
+          "const": "hold",
+          "description": "A button that is `held` went down."
+        },
+        {
+          "type": "string",
+          "const": "release",
+          "description": "It was let go."
+        },
+        {
+          "type": "string",
+          "const": "choose",
+          "description": "An item of a menu, whose id is `value`. For the menu of a row `id` is\nthe list's."
+        },
+        {
+          "type": "string",
+          "const": "change",
+          "description": "A field, which holds `value` now. It comes after a short rest."
+        },
+        {
+          "type": "string",
+          "const": "select",
+          "description": "The row of a list was selected."
+        },
+        {
+          "type": "string",
+          "const": "take_back",
+          "description": "The device of a `Screen` is taken back from the agent\nthat uses it."
+        }
+      ]
+    },
+    "Outcome": {
+      "type": "object",
+      "properties": {
+        "errors": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "What is wrong with a field, by its id. It stands beside the field until\nthe next answer."
+        }
+      },
+      "description": "The answer to a `ViewEvent`."
+    },
+    "Ping": {
+      "type": "object",
+      "description": "Asks whether the program still works on its messages."
+    },
+    "Done": {
+      "type": "object",
+      "description": "The answer that says only that it was done."
+    },
+    "CheckSetting": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "value": true
+      },
+      "required": [
+        "key",
+        "value"
+      ],
+      "description": "Asks about a value of a setting that has `check` in the manifest, before it\nis kept. ADiva waits for five seconds."
+    },
+    "CheckedSetting": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Why the value cannot be used. ADiva shows it, and keeps the value."
+        },
+        "when_empty": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "What is used while the setting is empty, which its field shows."
+        }
+      }
+    },
+    "PrepareRun": {
+      "type": "object",
+      "properties": {
+        "run": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0,
+          "description": "ADiva's number for the run. No other run gets it, also after a restart\nof the program."
+        },
+        "config": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "The configuration as `launch.json` has it, with its variables filled in.\n`adapter` is the run type."
+        },
+        "folder": {
+          "type": "string",
+          "description": "The folder it is of."
+        },
+        "target": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The target it is to run on. None when the run type has none, or there\nis none to choose."
+        },
+        "mode": {
+          "$ref": "#/$defs/RunMode"
+        }
+      },
+      "required": [
+        "run",
+        "config",
+        "folder",
+        "mode"
+      ],
+      "description": "Makes everything ready for a run before ADiva builds: starts the device,\nsay, and waits for it. It may take as long as it needs, and may be\ncancelled."
+    },
+    "RunMode": {
+      "type": "string",
+      "enum": [
+        "run",
+        "debug"
+      ],
+      "description": "Whether the developer pressed Run or Debug."
+    },
+    "PreparedRun": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "ready": {
+              "$ref": "#/$defs/ReadyRun"
+            }
+          },
+          "required": [
+            "ready"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "refused": {
+              "$ref": "#/$defs/RefusedRun"
+            }
+          },
+          "required": [
+            "refused"
+          ],
+          "additionalProperties": false
+        }
+      ],
+      "description": "The answer to `PrepareRun`."
+    },
+    "ReadyRun": {
+      "type": "object",
+      "properties": {
+        "config": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "The configuration to go on with: the one that came, or with what the\nprogram knows better, its build (`preLaunchTask`) among it. `name` and\n`adapter` stay as they came."
+        },
+        "target": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The target it runs on, which a restart of the run uses again."
+        }
+      },
+      "required": [
+        "config"
+      ],
+      "description": "ADiva goes on: it builds, and starts the run."
+    },
+    "RefusedRun": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string",
+          "description": "Why, for the developer."
+        },
+        "offers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Button"
+          },
+          "description": "What helps. A button without `does` runs the command of\nthe extension that has its id.",
+          "default": []
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "description": "Nothing is run."
+    },
+    "Button": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string",
+          "description": "What it does. A screen reader reads it, so it is there on a button\nthat shows only its icon too."
+        },
+        "icon": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "One of ADiva's icons, or an `.svg` file of the extension."
+        },
+        "kind": {
+          "$ref": "#/$defs/ButtonKind",
+          "default": "normal"
+        },
+        "disabled": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Why it cannot be pressed now, which its tooltip says."
+        },
+        "does": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/HostAction"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What ADiva does when it is pressed, instead of telling the program."
+        },
+        "args": {
+          "description": "Where the button runs a command of the extension, in a notice, the\nchooser of targets or an offer of a run: what the command gets as its\n`args`."
+        },
+        "for_agents": {
+          "type": "boolean",
+          "description": "Agents may press it too, where the manifest says that they use the\nview. Never one with `does`."
+        },
+        "selected": {
+          "type": "boolean",
+          "description": "It is the one that is on: the tab that is shown, say."
+        },
+        "held": {
+          "type": "boolean",
+          "description": "The program hears when it goes down and when it is let go, not that it\nwas pressed: a key of a device that may be held."
+        }
+      },
+      "required": [
+        "id",
+        "label"
+      ]
+    },
+    "ButtonKind": {
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "normal"
+          ]
+        },
+        {
+          "type": "string",
+          "const": "main",
+          "description": "The one that does what the window is for."
+        },
+        {
+          "type": "string",
+          "const": "danger",
+          "description": "What it does cannot be taken back."
+        },
+        {
+          "type": "string",
+          "const": "quiet",
+          "description": "Without a frame, for a row of tools."
+        },
+        {
+          "type": "string",
+          "const": "icon",
+          "description": "As a quiet one, with its icon alone; the label is the tooltip."
+        }
+      ]
+    },
+    "HostAction": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "open_url": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "open_url"
+          ],
+          "additionalProperties": false,
+          "description": "Opens an `http` or `https` address in the browser."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "show_in_folder": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "show_in_folder"
+          ],
+          "additionalProperties": false,
+          "description": "Shows a file or a folder in the system's file manager."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "open_settings": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "open_settings"
+          ],
+          "additionalProperties": false,
+          "description": "Opens the settings at one of the extension's."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "show_view": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "show_view"
+          ],
+          "additionalProperties": false,
+          "description": "Shows a window of the extension."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "copy": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "copy"
+          ],
+          "additionalProperties": false,
+          "description": "Copies a text."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "copy_picture": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "copy_picture"
+          ],
+          "additionalProperties": false,
+          "description": "Copies the picture in this file."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "open_file": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "open_file"
+          ],
+          "additionalProperties": false,
+          "description": "Opens a file in the editor."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "show_toolchain": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "show_toolchain"
+          ],
+          "additionalProperties": false,
+          "description": "Shows a toolchain of the manifest in the settings, where the developer\ninstalls it or takes it out."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "show_caller": {
+              "$ref": "#/$defs/Caller"
+            }
+          },
+          "required": [
+            "show_caller"
+          ],
+          "additionalProperties": false,
+          "description": "Shows the task of the agent, or the orchestrator."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "open_configuration": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "open_configuration"
+          ],
+          "additionalProperties": false,
+          "description": "Opens a run configuration by its name, where the developer changes it."
+        }
+      ],
+      "description": "What ADiva does itself, and only when the developer presses the button."
+    },
+    "Caller": {
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "orchestrator"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "run": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "run"
+          ],
+          "additionalProperties": false,
+          "description": "An agent that works on a task, by the id of its run."
+        }
+      ],
+      "description": "Who calls a tool or connects to a guard. What one of them holds is not\nanother's."
+    },
+    "PlanTool": {
+      "type": "object",
+      "properties": {
+        "caller": {
+          "$ref": "#/$defs/Caller"
+        },
+        "who": {
+          "type": "string",
+          "description": "The caller in words for a model: `the task \"Fix login\"`.",
+          "default": ""
+        },
+        "tool": {
+          "type": "string",
+          "description": "The tool, by its name in the manifest."
+        },
+        "input": {
+          "description": "What the tool is called with. Before an app is debugged it is the run\nconfiguration, whose `adapter` is the run type."
+        },
+        "folder": {
+          "type": "string",
+          "description": "The folder that the caller works in: the project, or a copy of it."
+        }
+      },
+      "required": [
+        "caller",
+        "tool",
+        "input",
+        "folder"
+      ],
+      "description": "Asks what a call of a tool would do, before it does anything. ADiva waits\nfor ten seconds."
+    },
+    "Plan": {
+      "type": "object",
+      "properties": {
+        "looks": {
+          "type": "boolean",
+          "description": "It changes nothing. That counts only where the manifest names the call\nunder `looks` too.",
+          "default": false
+        },
+        "on": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Resource"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What it is done on. A yes of the developer's is for this caller and\nthis one."
+        },
+        "ask": {
+          "$ref": "#/$defs/Need",
+          "default": "always"
+        },
+        "title": {
+          "type": "string",
+          "description": "What it does, in one line for the developer."
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "description": "What a call would do. ADiva asks the developer where that is needed; a\nplan that says nothing about it is always asked about."
+    },
+    "Resource": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string",
+          "description": "It names the same one each time."
+        },
+        "name": {
+          "type": "string",
+          "description": "What the developer calls it."
+        }
+      },
+      "required": [
+        "key",
+        "name"
+      ],
+      "description": "Something that one caller at a time uses."
+    },
+    "Need": {
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "always"
+          ]
+        },
+        {
+          "type": "string",
+          "const": "nothing",
+          "description": "The developer agreed to this caller and this resource before. ADiva\nknows whether that is so."
+        },
+        {
+          "type": "string",
+          "const": "as_the_mode_says",
+          "description": "As the level of the agent's permissions says."
+        }
+      ],
+      "description": "Whether the developer is asked before a call."
+    },
+    "CallTool": {
+      "type": "object",
+      "properties": {
+        "caller": {
+          "$ref": "#/$defs/Caller"
+        },
+        "who": {
+          "type": "string",
+          "default": ""
+        },
+        "tool": {
+          "type": "string"
+        },
+        "folder": {
+          "type": "string"
+        },
+        "plan": {
+          "$ref": "#/$defs/Plan"
+        },
+        "input": true,
+        "wait_ms": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "caller",
+        "tool",
+        "folder",
+        "plan",
+        "input",
+        "wait_ms"
+      ],
+      "description": "Does what was planned, on the resource of the plan and no other. When it\ntakes longer than `wait_ms` it goes on, the answer says so, and the same\ncall joins it."
+    },
+    "ToolAnswer": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "picture": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Image"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "goes_on": {
+          "type": "boolean",
+          "description": "It is not done yet: the same call again waits for it.",
+          "default": false
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "description": "What an agent reads."
+    },
+    "Image": {
+      "type": "object",
+      "properties": {
+        "media_type": {
+          "type": "string",
+          "description": "`image/jpeg` or `image/png`."
+        },
+        "data": {
+          "type": "string",
+          "description": "The file in base64, at most 1 MB before that."
+        }
+      },
+      "required": [
+        "media_type",
+        "data"
+      ],
+      "description": "A picture for a model."
+    },
+    "DebugTool": {
+      "type": "object",
+      "properties": {
+        "caller": {
+          "$ref": "#/$defs/Caller"
+        },
+        "who": {
+          "type": "string",
+          "default": ""
+        },
+        "tool": {
+          "type": "string"
+        },
+        "folder": {
+          "type": "string"
+        },
+        "plan": {
+          "$ref": "#/$defs/Plan"
+        },
+        "config": {
+          "description": "What the agent asks for, in the form of a run configuration."
+        }
+      },
+      "required": [
+        "caller",
+        "tool",
+        "folder",
+        "plan",
+        "config"
+      ],
+      "description": "Starts an app under a debugger, for an agent. The program opens a stream\nto the app and names it in the answer; ADiva's debugger speaks over it."
+    },
+    "Debugged": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "stream": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "text",
+        "stream"
+      ],
+      "description": "An app that waits for the debugger at the other end of a stream. When the\nstream is closed the app ends."
+    },
+    "GuardConnection": {
+      "type": "object",
+      "properties": {
+        "caller": {
+          "$ref": "#/$defs/Caller"
+        },
+        "guard": {
+          "type": "string",
+          "description": "The guard, by its id in the manifest."
+        },
+        "stream": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "ports": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "uint16",
+            "minimum": 0,
+            "maximum": 65535
+          },
+          "description": "The ports of this computer that lead to a guard, all there are: nothing\nthat is let through may lead back to one."
+        }
+      },
+      "required": [
+        "caller",
+        "guard",
+        "stream",
+        "ports"
+      ],
+      "description": "A process of a caller's connected to a guard's address. The bytes of the\nconnection are those of the stream, which ADiva has opened. Refused, or not\nanswered in ten seconds, the connection is closed."
+    },
+    "Confirm": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string",
+          "default": ""
+        },
+        "yes": {
+          "type": "string",
+          "description": "The label of the button that says yes: what it does."
+        },
+        "danger": {
+          "type": "boolean",
+          "description": "It cannot be taken back.",
+          "default": false
+        }
+      },
+      "required": [
+        "title",
+        "yes"
+      ],
+      "description": "Asks the developer for a yes. It opens only in answer to a click, a command\nor a key; at any other time ADiva shows a notice that opens it."
+    },
+    "Confirmed": {
+      "type": "object",
+      "properties": {
+        "yes": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "yes"
+      ]
+    },
+    "AskLicence": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "What the licence is of: a toolchain, or a name of the extension's own."
+        },
+        "title": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string",
+          "description": "What it covers.",
+          "default": ""
+        },
+        "url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Where its text is, for a licence that the manifest does not name."
+        }
+      },
+      "required": [
+        "id",
+        "title"
+      ],
+      "description": "Asks the developer to accept a licence. ADiva shows it, and keeps when it\nwas accepted; for a toolchain of that id nothing is asked again."
+    },
+    "LicenceAnswer": {
+      "type": "object",
+      "properties": {
+        "accepted_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "When it was accepted, now or before, as `2026-12-27T09:30:00Z`; none\nwhen it was not."
+        }
+      }
+    },
+    "AskAboutCaller": {
+      "type": "object",
+      "properties": {
+        "caller": {
+          "$ref": "#/$defs/Caller"
+        },
+        "title": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string",
+          "default": ""
+        }
+      },
+      "required": [
+        "caller",
+        "title"
+      ],
+      "description": "Asks the developer something about a caller, whom ADiva names in the\nquestion. Answered with no when nobody answers."
+    },
+    "SaveFile": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "description": "Asks the developer where a file of this name goes, and answers with the\npath. ADiva writes nothing."
+    },
+    "SavedFile": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "None when the developer did not want it."
+        }
+      }
+    },
+    "FindToolchain": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "description": "Asks where a toolchain is on this computer."
+    },
+    "FoundToolchain": {
+      "type": "object",
+      "properties": {
+        "installed": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/InstalledToolchain"
+          },
+          "description": "Those that ADiva installed, the newest first.",
+          "default": []
+        },
+        "detected": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DetectedToolchain"
+          },
+          "description": "Those that were here already, in the order in which `detect` in the\nmanifest names the places.",
+          "default": []
+        },
+        "offered": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/OfferedToolchain"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What ADiva would install; none where there is nothing for this\ncomputer."
+        },
+        "folder": {
+          "type": "string",
+          "description": "Where ADiva keeps its toolchains."
+        }
+      },
+      "required": [
+        "folder"
+      ]
+    },
+    "InstalledToolchain": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "string"
+        },
+        "dir": {
+          "type": "string"
+        },
+        "ready": {
+          "type": "boolean",
+          "description": "The programs that finish its set-up have run. Until then it is only\nunpacked."
+        },
+        "accepted_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "When the developer accepted its licence, as `2026-12-27T09:30:00Z`."
+        },
+        "said": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "What its set-up printed last, when that failed."
+        }
+      },
+      "required": [
+        "version",
+        "dir",
+        "ready"
+      ]
+    },
+    "DetectedToolchain": {
+      "type": "object",
+      "properties": {
+        "dir": {
+          "type": "string"
+        },
+        "from": {
+          "$ref": "#/$defs/DetectedFrom"
+        },
+        "version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Its version, where ADiva can tell."
+        }
+      },
+      "required": [
+        "dir",
+        "from"
+      ]
+    },
+    "DetectedFrom": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "variable": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "variable"
+          ],
+          "additionalProperties": false,
+          "description": "This variable of the environment names it."
+        },
+        {
+          "type": "string",
+          "const": "usual_place",
+          "description": "It is where it usually is."
+        }
+      ],
+      "description": "How a toolchain was found."
+    },
+    "OfferedToolchain": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "string"
+        },
+        "size": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0,
+          "description": "The download, in bytes."
+        },
+        "licence": {
+          "type": "string",
+          "description": "The address of its licence."
+        },
+        "must_accept": {
+          "type": "boolean",
+          "description": "The licence has to be accepted before it is downloaded."
+        }
+      },
+      "required": [
+        "version",
+        "size",
+        "licence",
+        "must_accept"
+      ]
+    },
+    "InstallToolchain": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "description": "Installs a toolchain, or finishes its set-up. ADiva asks for the licence\nwhen that was not accepted yet. How far it is comes as\n`ToolchainProgress`."
+    },
+    "LockToolchain": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "description": "Keeps every other ADiva, and other programs of this one, from changing a\ntoolchain. Answered once it is held, until `UnlockToolchain` or the end\nof the program."
+    },
+    "AskModel": {
+      "type": "object",
+      "description": "Asks for the open project as ADiva read it."
+    },
+    "Model": {
+      "type": "object",
+      "properties": {
+        "modules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Module"
+          },
+          "default": []
+        }
+      },
+      "description": "The parts of the open project; none when no folder is open or it is not\ntrusted."
+    },
+    "Module": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The package's or the project's name; `:app` for one of Gradle."
+        },
+        "kind": {
+          "type": "string",
+          "description": "The build system: `cargo`, `gradle`."
+        },
+        "folder": {
+          "type": "string"
+        },
+        "variants": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The configurations or variants that it builds: `debug`, `release`.",
+          "default": []
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The folders with its source files.",
+          "default": []
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ModuleTarget"
+          },
+          "default": []
+        }
+      },
+      "required": [
+        "name",
+        "kind",
+        "folder"
+      ]
+    },
+    "ModuleTarget": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "description": "`bin`, `lib`, `test`, `android-app`; the names of `build_targets` in\nthe manifest."
+        },
+        "outputs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "What a build writes for it, where that is known.",
+          "default": []
+        }
+      },
+      "required": [
+        "name",
+        "kind"
+      ],
+      "description": "Something that a module builds."
+    },
+    "ConnectDebugger": {
+      "type": "object",
+      "properties": {
+        "run": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0,
+          "description": "The run that the app is of, whether it waits for the debugger or runs\nalready."
+        },
+        "stream": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "starts_waiting": {
+          "type": "boolean",
+          "description": "The app does nothing before the debugger lets it.",
+          "default": false
+        },
+        "words": {
+          "$ref": "#/$defs/DebuggerWords",
+          "default": {}
+        }
+      },
+      "required": [
+        "run",
+        "stream"
+      ],
+      "description": "Asks for ADiva's debugger, the `engine` of the run type, at the other end\nof a stream that the program has opened. Answered once the debugger has the\napp, and refused when it does not get it: an app that waits is to be ended\nthen. The session goes on until `DebugEnded`."
+    },
+    "DebuggerWords": {
+      "type": "object",
+      "properties": {
+        "no_answer": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The app does not answer."
+        },
+        "held": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Another debugger has it."
+        }
+      },
+      "description": "What the developer reads when the debugger does not get the app. ADiva says\nit in its own words where one is missing."
+    },
+    "DebugSession": {
+      "type": "object",
+      "properties": {
+        "session": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0,
+          "description": "ADiva's number for the session."
+        }
+      },
+      "required": [
+        "session"
+      ],
+      "description": "The debugger has the app."
+    },
+    "Project": {
+      "type": "object",
+      "properties": {
+        "trusted": {
+          "type": "boolean"
+        },
+        "root": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The folder; none while no folder is open."
+        },
+        "kinds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The kinds of project that it holds, by the names in manifests.",
+          "default": []
+        },
+        "configurations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The names of the run configurations of the extension's run types, as the\ndeveloper sees them. `OpenConfiguration` opens one."
+        },
+        "state": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "What the program keeps for this project, see `SetState`.",
+          "default": {}
+        }
+      },
+      "required": [
+        "trusted"
+      ],
+      "description": "The open folder. A program hears nothing of one that the developer does\nnot trust: only that it is not trusted."
+    },
+    "Settings": {
+      "type": "object",
+      "properties": {
+        "settings": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "settings"
+      ],
+      "description": "The extension's settings, all of them, and those of ADiva that an extension\ncan read."
+    },
+    "Language": {
+      "type": "object",
+      "properties": {
+        "language": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "language"
+      ],
+      "description": "The language of ADiva's interface."
+    },
+    "Shown": {
+      "type": "object",
+      "properties": {
+        "view": {
+          "type": "string"
+        },
+        "visible": {
+          "type": "boolean"
+        },
+        "size": {
+          "$ref": "#/$defs/Size",
+          "default": {
+            "width": 0.0,
+            "height": 0.0
+          }
+        }
+      },
+      "required": [
+        "view",
+        "visible"
+      ],
+      "description": "A window of the extension came to be seen, went out of sight or has\nanother size."
+    },
+    "Size": {
+      "type": "object",
+      "properties": {
+        "width": {
+          "type": "number",
+          "format": "float"
+        },
+        "height": {
+          "type": "number",
+          "format": "float"
+        }
+      },
+      "required": [
+        "width",
+        "height"
+      ],
+      "description": "In pixels of the interface, which are larger on a screen with a scale."
+    },
+    "Command": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "args": true
+      },
+      "required": [
+        "id"
+      ],
+      "description": "A command of the extension was called."
+    },
+    "ScreenInput": {
+      "type": "object",
+      "properties": {
+        "view": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "input": {
+          "$ref": "#/$defs/Input"
+        }
+      },
+      "required": [
+        "view",
+        "id",
+        "input"
+      ],
+      "description": "Something was done on a screen, in this order."
+    },
+    "Input": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "touch": {
+              "type": "object",
+              "properties": {
+                "x": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "y": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "down": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "x",
+                "y",
+                "down"
+              ]
+            }
+          },
+          "required": [
+            "touch"
+          ],
+          "additionalProperties": false,
+          "description": "One finger: `down` while it touches; the last one of a touch is not.\nThe mouse's wheel comes as a short drag."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "pinch": {
+              "type": "object",
+              "properties": {
+                "fingers": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "integer",
+                        "format": "int32"
+                      },
+                      {
+                        "type": "integer",
+                        "format": "int32"
+                      }
+                    ],
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "down": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "fingers",
+                "down"
+              ]
+            }
+          },
+          "required": [
+            "pinch"
+          ],
+          "additionalProperties": false,
+          "description": "Two fingers."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "key": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "down": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "key",
+                "down"
+              ]
+            }
+          },
+          "required": [
+            "key"
+          ],
+          "additionalProperties": false,
+          "description": "A key of the keyboard, by the name that `KeyboardEvent.key` has for it:\n`Enter`, `ArrowLeft`."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false,
+          "description": "Typed or pasted."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "size": {
+              "type": "object",
+              "properties": {
+                "width": {
+                  "type": "integer",
+                  "format": "uint32",
+                  "minimum": 0
+                },
+                "height": {
+                  "type": "integer",
+                  "format": "uint32",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "width",
+                "height"
+              ]
+            }
+          },
+          "required": [
+            "size"
+          ],
+          "additionalProperties": false,
+          "description": "The size that the next pictures should have, in the screen's pixels:\nwhat the window has room for, and never more than the display has."
+        }
+      ],
+      "description": "Positions are in the display's own pixels, with the device upright however\nit is held."
+    },
+    "WatchTargets": {
+      "type": "object",
+      "properties": {
+        "on": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "on"
+      ],
+      "description": "Whether the chooser is there, so that the targets are to be kept current."
+    },
+    "ChooseTarget": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "description": "The developer chose a target. ADiva keeps the choice with the project, and\nsays it again when the project is opened. After a `Project`\nof another folder nothing is chosen until it does."
+    },
+    "TakeBackTarget": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "description": "The developer takes a target back from the agent that uses it."
+    },
+    "ToolchainProgress": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "doing": {
+          "type": "string",
+          "description": "What is done now, in the language of the interface."
+        },
+        "percent": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint8",
+          "minimum": 0,
+          "maximum": 255
+        }
+      },
+      "required": [
+        "id",
+        "doing"
+      ],
+      "description": "How far an installation is that the program asked for."
+    },
+    "ToolchainChanged": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "description": "A toolchain was installed or taken out, by whomever."
+    },
+    "CallerEnded": {
+      "type": "object",
+      "properties": {
+        "caller": {
+          "$ref": "#/$defs/Caller"
+        }
+      },
+      "required": [
+        "caller"
+      ],
+      "description": "An agent has ended, or its task was closed: what it held is free. It may\ncome more than once."
+    },
+    "StartRun": {
+      "type": "object",
+      "properties": {
+        "run": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "config": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "The one of `ReadyRun`."
+        },
+        "folder": {
+          "type": "string"
+        },
+        "target": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The one of `ReadyRun`."
+        },
+        "mode": {
+          "$ref": "#/$defs/RunMode",
+          "description": "`Debug`: the app waits for its debugger, which the\nprogram asks for with `ConnectDebugger`."
+        }
+      },
+      "required": [
+        "run",
+        "config",
+        "folder",
+        "mode"
+      ],
+      "description": "The build is done: starts the app, and follows it until it ends. A program\nthat has started again since it readied the run finds all it needs here."
+    },
+    "StopRun": {
+      "type": "object",
+      "properties": {
+        "run": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "end": {
+          "type": "boolean",
+          "description": "The app ends too. Else it is left to itself, unless it still waits for\na debugger: such an app would wait for ever."
+        }
+      },
+      "required": [
+        "run",
+        "end"
+      ],
+      "description": "The developer ends a run, or ADiva does: another one takes its place, the\nbuild failed, the folder is closed. A run that was started is over with\n`RunEnded`; of one that was only readied nothing more is said."
+    },
+    "LeftRun": {
+      "type": "object",
+      "properties": {
+        "start": {
+          "$ref": "#/$defs/StartRun",
+          "description": "As it was started."
+        }
+      },
+      "required": [
+        "start"
+      ],
+      "description": "The program ended while this run was under way, and has started again. For\nthe developer the run is over, but its app may still be there: the program\nleaves it alone, and keeps agents off what it runs on. Once the app is gone\nit says `RunEnded`, which the developer does not see; until then each new\nstart of the program hears of the run."
+    },
+    "DebugEnded": {
+      "type": "object",
+      "properties": {
+        "run": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "session": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "run",
+        "session"
+      ],
+      "description": "The debugger has left the app, which may run on. When its run is to end\ntoo, `StopRun` says so."
+    },
+    "Shutdown": {
+      "type": "object",
+      "properties": {
+        "seconds": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "seconds"
+      ],
+      "description": "The program is to end, and is ended after this time. The end of its stdin\nsays the same."
+    },
+    "Cancel": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "description": "Nobody waits for the answer to a request any more."
+    },
+    "OpenStream": {
+      "type": "object",
+      "properties": {
+        "stream": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "pictures": {
+          "type": "boolean",
+          "description": "It carries pictures from the side that opens it, each announced by a\n`Frame`, and none before it is asked for."
+        }
+      },
+      "required": [
+        "stream"
+      ],
+      "description": "A side starts a stream: ADiva's have even numbers, the program's odd ones.\nIt comes before any message that names the stream."
+    },
+    "StreamCredit": {
+      "type": "object",
+      "properties": {
+        "stream": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "bytes": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "stream",
+        "bytes"
+      ],
+      "description": "The other side may send this many more bytes. A stream begins with 256 KB\nin each direction. On a stream of pictures it asks for the next picture, of\nthis many bytes at most."
+    },
+    "CloseStream": {
+      "type": "object",
+      "properties": {
+        "stream": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "end": {
+          "$ref": "#/$defs/StreamEnd",
+          "default": "both"
+        }
+      },
+      "required": [
+        "stream"
+      ],
+      "description": "A side is done with a stream. It is over when both directions are."
+    },
+    "StreamEnd": {
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "both"
+          ]
+        },
+        {
+          "type": "string",
+          "const": "writing",
+          "description": "Nothing more comes from it, after the pieces it has sent."
+        },
+        {
+          "type": "string",
+          "const": "reading",
+          "description": "It takes nothing more."
+        }
+      ],
+      "description": "What of a stream a side is done with."
+    },
+    "SetView": {
+      "type": "object",
+      "properties": {
+        "view": {
+          "type": "string",
+          "description": "The view, by its id in the manifest."
+        },
+        "rev": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0,
+          "description": "A number that grows with each tree. What the developer does in the\ntree comes with it."
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The title of a dialog, where the one in the manifest does not do."
+        },
+        "tree": {
+          "$ref": "#/$defs/Node"
+        }
+      },
+      "required": [
+        "view",
+        "rev",
+        "tree"
+      ],
+      "description": "A window shows this tree from now on."
+    },
+    "Node": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Node"
+              }
+            }
+          },
+          "required": [
+            "column"
+          ],
+          "additionalProperties": false,
+          "description": "Parts below each other."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "row": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Node"
+              }
+            }
+          },
+          "required": [
+            "row"
+          ],
+          "additionalProperties": false,
+          "description": "Parts beside each other. What finds no place goes to the next line."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "group": {
+              "$ref": "#/$defs/Group"
+            }
+          },
+          "required": [
+            "group"
+          ],
+          "additionalProperties": false,
+          "description": "Parts below each other, under a title."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "text": {
+              "$ref": "#/$defs/Text"
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "button": {
+              "$ref": "#/$defs/Button"
+            }
+          },
+          "required": [
+            "button"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "menu": {
+              "$ref": "#/$defs/Menu"
+            }
+          },
+          "required": [
+            "menu"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "$ref": "#/$defs/Field"
+            }
+          },
+          "required": [
+            "field"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "list": {
+              "$ref": "#/$defs/List"
+            }
+          },
+          "required": [
+            "list"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "steps": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Step"
+              }
+            }
+          },
+          "required": [
+            "steps"
+          ],
+          "additionalProperties": false,
+          "description": "What is done one after the other, and how far it is."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "empty": {
+              "$ref": "#/$defs/Empty"
+            }
+          },
+          "required": [
+            "empty"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "log": {
+              "$ref": "#/$defs/Log"
+            }
+          },
+          "required": [
+            "log"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "screen": {
+              "$ref": "#/$defs/Screen"
+            }
+          },
+          "required": [
+            "screen"
+          ],
+          "additionalProperties": false
+        }
+      ],
+      "description": "A part of a tree. In JSON it is an object with one key, the name of the\npart: `{\"column\": [{\"text\": {\"text\": \"Hello\"}}]}`."
+    },
+    "Group": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "hint": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "More about it, below the title."
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Node"
+          }
+        }
+      },
+      "required": [
+        "title",
+        "children"
+      ]
+    },
+    "Text": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "style": {
+          "$ref": "#/$defs/Style",
+          "default": "normal"
+        }
+      },
+      "required": [
+        "text"
+      ]
+    },
+    "Style": {
+      "type": "string",
+      "enum": [
+        "normal",
+        "quiet",
+        "strong",
+        "code",
+        "good",
+        "warning",
+        "error"
+      ],
+      "description": "How a text is written. ADiva's theme has the colours."
+    },
+    "Menu": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "icon": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MenuItem"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "items"
+      ],
+      "description": "A button that opens a list to choose from."
+    },
+    "MenuItem": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "checked": {
+          "type": "boolean",
+          "description": "It is the one that was chosen."
+        },
+        "disabled": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Why it cannot be chosen now."
+        }
+      },
+      "required": [
+        "id",
+        "label"
+      ]
+    },
+    "Field": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/FieldKind",
+          "default": "text"
+        },
+        "value": {
+          "description": "A text, a number or `null`, `true` or `false`; of a choice the id of\nthe item, or `null`.",
+          "default": null
+        },
+        "hint": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "error": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "What is wrong with the value."
+        },
+        "disabled": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Why it cannot be changed now."
+        }
+      },
+      "required": [
+        "id",
+        "label"
+      ],
+      "description": "Something to fill in. While the developer types ADiva keeps the text, the\ncursor and the keyboard; a value that the program sends meanwhile waits."
+    },
+    "FieldKind": {
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "text",
+            "switch",
+            "folder",
+            "file"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "number": {
+              "type": "object",
+              "properties": {
+                "min": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "format": "double"
+                },
+                "max": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "format": "double"
+                }
+              }
+            }
+          },
+          "required": [
+            "number"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "choice": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Item"
+              }
+            }
+          },
+          "required": [
+            "choice"
+          ],
+          "additionalProperties": false,
+          "description": "One of these, in a list that opens."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "radio": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Item"
+              }
+            }
+          },
+          "required": [
+            "radio"
+          ],
+          "additionalProperties": false,
+          "description": "One of these, all of them seen."
+        }
+      ]
+    },
+    "Item": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "label"
+      ],
+      "description": "Something to choose in a `Field`."
+    },
+    "List": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ListRow"
+          }
+        },
+        "selected": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The row that is selected. Where this is left out, none can be."
+        },
+        "empty": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Node"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What stands there when it has no rows."
+        }
+      },
+      "required": [
+        "id",
+        "rows"
+      ]
+    },
+    "ListRow": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "icon": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "title": {
+          "type": "string"
+        },
+        "detail": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "state": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "prefixItems": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Style"
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "How it is now, and the style of these words."
+        },
+        "warning": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "What needs the developer: that its files are gone, say."
+        },
+        "buttons": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Button"
+          },
+          "description": "Their ids are the row's own."
+        },
+        "menu": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MenuItem"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "title"
+      ],
+      "description": "Where a list is narrow, the buttons of its rows go into their menus."
+    },
+    "Step": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/StepState",
+          "default": "waiting"
+        },
+        "size": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0,
+          "description": "How large it is, in bytes."
+        },
+        "about": {
+          "type": "boolean",
+          "description": "The size is a guess."
+        },
+        "percent": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint8",
+          "minimum": 0,
+          "maximum": 255,
+          "description": "How far it is while it runs."
+        },
+        "detail": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "What it does now, or why it failed."
+        }
+      },
+      "required": [
+        "title"
+      ]
+    },
+    "StepState": {
+      "type": "string",
+      "enum": [
+        "waiting",
+        "running",
+        "done",
+        "failed"
+      ]
+    },
+    "Empty": {
+      "type": "object",
+      "properties": {
+        "icon": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string",
+          "default": ""
+        },
+        "button": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Button"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "icon",
+        "title"
+      ],
+      "description": "What stands in place of what is not there yet, and how to get it."
+    },
+    "Log": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "levels": {
+          "type": "boolean",
+          "description": "Whether the developer can choose the level from which rows are shown.",
+          "default": false
+        },
+        "only": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Only"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "A switch that shows only the groups named with\n`MarkLog`."
+        },
+        "links": {
+          "$ref": "#/$defs/Links",
+          "default": "none"
+        },
+        "keep": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0,
+          "description": "How many rows ADiva keeps, the latest: 20,000 when this is left out,\nand never fewer than 100 or more than 200,000."
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "description": "A log. The rows come with `AppendLog`; ADiva keeps\nthem, searches them and copies them."
+    },
+    "Only": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "hint": {
+          "type": "string",
+          "description": "What it leaves out, for its tooltip."
+        }
+      },
+      "required": [
+        "label",
+        "hint"
+      ],
+      "description": "The switch of a `Log` that leaves out the other groups."
+    },
+    "Links": {
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "none"
+          ]
+        },
+        {
+          "type": "string",
+          "const": "jvm",
+          "description": "The frames of a stack trace of Java or Kotlin."
+        }
+      ],
+      "description": "What in the rows of a log leads into the project."
+    },
+    "Screen": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string",
+          "description": "What the device is called."
+        },
+        "size": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "prefixItems": [
+            {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "The display's own size with the device upright. Nothing can be done on\nthe screen while it is not known."
+        },
+        "buttons": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Button"
+          },
+          "description": "Above the picture, with ADiva's button that gives the device the\nkeyboard."
+        },
+        "over": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Node"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What stands over the picture while the device cannot be used: that it\nstarts, that the connection broke off."
+        },
+        "used_by": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Caller"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The agent that uses the device. ADiva says who that is, and lets the\ndeveloper see its task and take the device back."
+        }
+      },
+      "required": [
+        "id",
+        "label"
+      ],
+      "description": "The screen of a device: its picture as large as there is room, touched\nwith the mouse and typed on with the keyboard. The pictures come over the\nstream that `OpenScreen` names, and what is done on it\ngoes to the program as `ScreenInput`."
+    },
+    "ShowView": {
+      "type": "object",
+      "properties": {
+        "view": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "view"
+      ],
+      "description": "Brings a window to the front. The keyboard stays where it is. A dialog\nopens only in answer to a click, a command or a key; at any other time ADiva\nshows a notice that opens it."
+    },
+    "CloseView": {
+      "type": "object",
+      "properties": {
+        "view": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "view"
+      ],
+      "description": "Closes a dialog of the extension."
+    },
+    "AppendLog": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LogRow"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "rows"
+      ],
+      "description": "More rows for a `Log`."
+    },
+    "LogRow": {
+      "type": "object",
+      "properties": {
+        "time": {
+          "type": "string",
+          "description": "When it was written, as it is shown."
+        },
+        "level": {
+          "$ref": "#/$defs/Level",
+          "default": "info"
+        },
+        "tag": {
+          "type": "string",
+          "description": "The part of the program that wrote it."
+        },
+        "group": {
+          "type": "string",
+          "description": "What `MarkLog` names: the process, say."
+        },
+        "text": {
+          "type": "string"
+        },
+        "joined": {
+          "type": "boolean",
+          "description": "It belongs to the message of the row before: a stack trace's lines do.\nSuch a message is shown or left out as a whole."
+        }
+      },
+      "required": [
+        "text"
+      ]
+    },
+    "Level": {
+      "type": "string",
+      "enum": [
+        "verbose",
+        "debug",
+        "info",
+        "warning",
+        "error",
+        "fatal"
+      ]
+    },
+    "MarkLog": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "groups": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "groups"
+      ],
+      "description": "The groups that the switch of a `Log` leaves in. They take\nthe place of those named before; the rows need not come again."
+    },
+    "ClearLog": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "description": "Takes all rows out of a `Log`."
+    },
+    "Notice": {
+      "type": "object",
+      "properties": {
+        "level": {
+          "$ref": "#/$defs/NoticeLevel",
+          "default": "info"
+        },
+        "text": {
+          "type": "string"
+        },
+        "buttons": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Button"
+          },
+          "description": "A button without `does` runs the command of the\nextension that has its id.",
+          "default": []
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "description": "Says something where the developer sees it, whatever window is open."
+    },
+    "NoticeLevel": {
+      "type": "string",
+      "enum": [
+        "info",
+        "done",
+        "warning",
+        "error"
+      ]
+    },
+    "SetState": {
+      "type": "object",
+      "properties": {
+        "scope": {
+          "$ref": "#/$defs/Scope"
+        },
+        "key": {
+          "type": "string"
+        },
+        "value": true
+      },
+      "required": [
+        "scope",
+        "key",
+        "value"
+      ],
+      "description": "Keeps a value until the next start. `null` takes it out."
+    },
+    "Scope": {
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "computer"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "project": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "project"
+          ],
+          "additionalProperties": false,
+          "description": "The project in this folder, which is the open one. Another one's is\nrefused: the developer may have opened it a moment ago."
+        }
+      ],
+      "description": "What a value is kept for."
+    },
+    "SetCondition": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "A small letter, then small letters, digits and `_`."
+        },
+        "on": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name",
+        "on"
+      ],
+      "description": "Whether something holds, for the `when` of a command in the manifest, where\nit is `state:<name>`. It holds until the program says otherwise or ends."
+    },
+    "Output": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "description": "Writes to the extension's channel in the Output window, where what it\nwrites to stderr goes too."
+    },
+    "OpenScreen": {
+      "type": "object",
+      "properties": {
+        "view": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string",
+          "description": "The `Screen` in the view's tree."
+        },
+        "stream": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "view",
+        "id",
+        "stream"
+      ],
+      "description": "The pictures of a `Screen` come over this stream, until\nit is closed or another one is named for the same screen."
+    },
+    "SetTargets": {
+      "type": "object",
+      "properties": {
+        "targets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Target"
+          }
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Why there is none, or that they are being looked for."
+        },
+        "extra": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Button"
+          },
+          "description": "More entries of the chooser's menu. One without\n`does` runs the command of the extension that has its\nid.",
+          "default": []
+        }
+      },
+      "required": [
+        "targets"
+      ],
+      "description": "The targets there are, for all run types of the extension that have any.\nThey take the place of those named before."
+    },
+    "Target": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "It names the same one after a restart too."
+        },
+        "name": {
+          "type": "string"
+        },
+        "icon": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "detail": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "What it is or does now, beside its name."
+        },
+        "disabled": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Why nothing can be run on it now. It can be chosen even so."
+        },
+        "used_by": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Caller"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The agent that uses it. ADiva says who that is, and lets the developer\nsee its task and take the target back."
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ]
+    },
+    "UseToolchain": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "All versions when it is left out."
+        },
+        "why": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "What uses it, for the developer; none when nothing does any more."
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "description": "A toolchain that ADiva installed is in use, or no longer: ADiva does not\ntake one out that is. It ends with the program."
+    },
+    "UnlockToolchain": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "RunState": {
+      "type": "object",
+      "properties": {
+        "run": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "run",
+        "text"
+      ],
+      "description": "How far a run is, for the run toolbar: `Installing Shop on Pixel 7`. It may\nalso be said while the run is readied."
+    },
+    "RunEnded": {
+      "type": "object",
+      "properties": {
+        "run": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "text": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "What went wrong. None when the app ended by itself or was stopped."
+        },
+        "offers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Button"
+          },
+          "description": "What helps, as in `RefusedRun`."
+        }
+      },
+      "required": [
+        "run"
+      ],
+      "description": "A run is over, whoever ended it. It is said once for each that was started."
+    },
+    "Frame": {
+      "type": "object",
+      "properties": {
+        "stream": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "width": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0,
+          "description": "Of the picture, turned as the device is held. Both are 0 while the\ndisplay is off, and no bytes follow."
+        },
+        "height": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "rotation": {
+          "type": "integer",
+          "format": "uint8",
+          "minimum": 0,
+          "maximum": 255,
+          "description": "How the device is held: quarter turns to the left from upright, 0 to 3.",
+          "default": 0
+        },
+        "format": {
+          "$ref": "#/$defs/Format"
+        },
+        "bytes": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0,
+          "description": "How many bytes follow: rows from the top, without anything between\nthem."
+        }
+      },
+      "required": [
+        "stream",
+        "width",
+        "height",
+        "format",
+        "bytes"
+      ],
+      "description": "A picture that was asked for. Its bytes follow on the stream."
+    },
+    "Format": {
+      "type": "string",
+      "enum": [
+        "rgb8",
+        "bgra8"
+      ],
+      "description": "The bytes of a pixel. The last one of `bgra8` is not looked at."
+    },
+    "from_adiva": {
+      "anyOf": [
+        {
+          "title": "initialize",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "id",
+            "method",
+            "params"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "method": {
+              "const": "initialize"
+            },
+            "params": {
+              "$ref": "#/$defs/Hello"
+            },
+            "id": {
+              "$ref": "#/$defs/Id"
+            }
+          }
+        },
+        {
+          "title": "view/event",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "id",
+            "method",
+            "params"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "method": {
+              "const": "view/event"
+            },
+            "params": {
+              "$ref": "#/$defs/ViewEvent"
+            },
+            "id": {
+              "$ref": "#/$defs/Id"
+            }
+          }
+        },
+        {
+          "title": "ping",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "id",
+            "method",
+            "params"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "method": {
+              "const": "ping"
+            },
+            "params": {
+              "$ref": "#/$defs/Ping"
+            },
+            "id": {
+              "$ref": "#/$defs/Id"
+            }
+          }
+        },
+        {
+          "title": "settings/check",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "id",
+            "method",
+            "params"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "method": {
+              "const": "settings/check"
+            },
+            "params": {
+              "$ref": "#/$defs/CheckSetting"
+            },
+            "id": {
+              "$ref": "#/$defs/Id"
+            }
+          }
+        },
+        {
+          "title": "run/prepare",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "id",
+            "method",
+            "params"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "method": {
+              "const": "run/prepare"
+            },
+            "params": {
+              "$ref": "#/$defs/PrepareRun"
+            },
+            "id": {
+              "$ref": "#/$defs/Id"
+            }
+          }
+        },
+        {
+          "title": "tool/plan",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "id",
+            "method",
+            "params"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "method": {
+              "const": "tool/plan"
+            },
+            "params": {
+              "$ref": "#/$defs/PlanTool"
+            },
+            "id": {
+              "$ref": "#/$defs/Id"
+            }
+          }
+        },
+        {
+          "title": "tool/call",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "id",
+            "method",
+            "params"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "method": {
+              "const": "tool/call"
+            },
+            "params": {
+              "$ref": "#/$defs/CallTool"
+            },
+            "id": {
+              "$ref": "#/$defs/Id"
+            }
+          }
+        },
+        {
+          "title": "tool/debug",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "id",
+            "method",
+            "params"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "method": {
+              "const": "tool/debug"
+            },
+            "params": {
+              "$ref": "#/$defs/DebugTool"
+            },
+            "id": {
+              "$ref": "#/$defs/Id"
+            }
+          }
+        },
+        {
+          "title": "guard/connection",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "id",
+            "method",
+            "params"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "method": {
+              "const": "guard/connection"
+            },
+            "params": {
+              "$ref": "#/$defs/GuardConnection"
+            },
+            "id": {
+              "$ref": "#/$defs/Id"
+            }
+          }
+        },
+        {
+          "title": "project/changed",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "method",
+            "params"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "method": {
+              "const": "project/changed"
+            },
+            "params": {
+              "$ref": "#/$defs/Project"
+            }
+          }
+        },
+        {
+          "title": "settings/changed",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "method",
+            "params"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "method": {
+              "const": "settings/changed"
+            },
+            "params": {
+              "$ref": "#/$defs/Settings"
+            }
+          }
+        },
+        {
+          "title": "language/changed",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "method",
+            "params"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "method": {
+              "const": "language/changed"
+            },
+            "params": {
+              "$ref": "#/$defs/Language"
+            }
+          }
+        },
+        {
+          "title": "view/shown",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "method",
+            "params"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "method": {
+              "const": "view/shown"
+            },
+            "params": {
+              "$ref": "#/$defs/Shown"
+            }
+          }
+        },
+        {
+          "title": "command/run",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "method",
+            "params"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "method": {
+              "const": "command/run"
+            },
+            "params": {
+              "$ref": "#/$defs/Command"
+            }
+          }
+        },
+        {
+          "title": "screen/input",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "method",
+            "params"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "method": {
+              "const": "screen/input"
+            },
+            "params": {
+              "$ref": "#/$defs/ScreenInput"
+            }
+          }
+        },
+        {
+          "title": "targets/watch",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "method",
+            "params"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "method": {
+              "const": "targets/watch"
+            },
+            "params": {
+              "$ref": "#/$defs/WatchTargets"
+            }
+          }
+        },
+        {
+          "title": "targets/choose",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "method",
+            "params"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "method": {
+              "const": "targets/choose"
+            },
+            "params": {
+              "$ref": "#/$defs/ChooseTarget"
+            }
+          }
+        },
+        {
+          "title": "targets/take_back",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "method",
+            "params"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "method": {
+              "const": "targets/take_back"
+            },
+            "params": {
+              "$ref": "#/$defs/TakeBackTarget"
+            }
+          }
+        },
+        {
+          "title": "toolchain/progress",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "method",
+            "params"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "method": {
+              "const": "toolchain/progress"
+            },
+            "params": {
+              "$ref": "#/$defs/ToolchainProgress"
+            }
+          }
+        },
+        {
+          "title": "toolchain/changed",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "method",
+            "params"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "method": {
+              "const": "toolchain/changed"
+            },
+            "params": {
+              "$ref": "#/$defs/ToolchainChanged"
+            }
+          }
+        },
+        {
+          "title": "caller/ended",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "method",
+            "params"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "method": {
+              "const": "caller/ended"
+            },
+            "params": {
+              "$ref": "#/$defs/CallerEnded"
+            }
+          }
+        },
+        {
+          "title": "run/start",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "method",
+            "params"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "method": {
+              "const": "run/start"
+            },
+            "params": {
+              "$ref": "#/$defs/StartRun"
+            }
+          }
+        },
+        {
+          "title": "run/stop",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "method",
+            "params"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "method": {
+              "const": "run/stop"
+            },
+            "params": {
+              "$ref": "#/$defs/StopRun"
+            }
+          }
+        },
+        {
+          "title": "run/left",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "method",
+            "params"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "method": {
+              "const": "run/left"
+            },
+            "params": {
+              "$ref": "#/$defs/LeftRun"
+            }
+          }
+        },
+        {
+          "title": "debug/ended",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "method",
+            "params"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "method": {
+              "const": "debug/ended"
+            },
+            "params": {
+              "$ref": "#/$defs/DebugEnded"
+            }
+          }
+        },
+        {
+          "title": "$/cancel",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "method",
+            "params"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "method": {
+              "const": "$/cancel"
+            },
+            "params": {
+              "$ref": "#/$defs/Cancel"
+            }
+          }
+        },
+        {
+          "title": "stream/open",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "method",
+            "params"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "method": {
+              "const": "stream/open"
+            },
+            "params": {
+              "$ref": "#/$defs/OpenStream"
+            }
+          }
+        },
+        {
+          "title": "stream/credit",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "method",
+            "params"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "method": {
+              "const": "stream/credit"
+            },
+            "params": {
+              "$ref": "#/$defs/StreamCredit"
+            }
+          }
+        },
+        {
+          "title": "stream/close",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "method",
+            "params"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "method": {
+              "const": "stream/close"
+            },
+            "params": {
+              "$ref": "#/$defs/CloseStream"
+            }
+          }
+        },
+        {
+          "title": "shutdown",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "method",
+            "params"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "method": {
+              "const": "shutdown"
+            },
+            "params": {
+              "$ref": "#/$defs/Shutdown"
+            }
+          }
+        },
+        {
+          "title": "The answer to dialog/confirm",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "id",
+            "result"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "id": {
+              "$ref": "#/$defs/Id"
+            },
+            "result": {
+              "$ref": "#/$defs/Confirmed"
+            }
+          }
+        },
+        {
+          "title": "The answer to licence/ask",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "id",
+            "result"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "id": {
+              "$ref": "#/$defs/Id"
+            },
+            "result": {
+              "$ref": "#/$defs/LicenceAnswer"
+            }
+          }
+        },
+        {
+          "title": "The answer to caller/ask",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "id",
+            "result"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "id": {
+              "$ref": "#/$defs/Id"
+            },
+            "result": {
+              "$ref": "#/$defs/Confirmed"
+            }
+          }
+        },
+        {
+          "title": "The answer to file/save",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "id",
+            "result"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "id": {
+              "$ref": "#/$defs/Id"
+            },
+            "result": {
+              "$ref": "#/$defs/SavedFile"
+            }
+          }
+        },
+        {
+          "title": "The answer to toolchain/find",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "id",
+            "result"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "id": {
+              "$ref": "#/$defs/Id"
+            },
+            "result": {
+              "$ref": "#/$defs/FoundToolchain"
+            }
+          }
+        },
+        {
+          "title": "The answer to toolchain/install",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "id",
+            "result"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "id": {
+              "$ref": "#/$defs/Id"
+            },
+            "result": {
+              "$ref": "#/$defs/InstalledToolchain"
+            }
+          }
+        },
+        {
+          "title": "The answer to toolchain/lock",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "id",
+            "result"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "id": {
+              "$ref": "#/$defs/Id"
+            },
+            "result": {
+              "$ref": "#/$defs/Done"
+            }
+          }
+        },
+        {
+          "title": "The answer to project/model",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "id",
+            "result"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "id": {
+              "$ref": "#/$defs/Id"
+            },
+            "result": {
+              "$ref": "#/$defs/Model"
+            }
+          }
+        },
+        {
+          "title": "The answer to debug/connect",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "id",
+            "result"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "id": {
+              "$ref": "#/$defs/Id"
+            },
+            "result": {
+              "$ref": "#/$defs/DebugSession"
+            }
+          }
+        },
+        {
+          "title": "The answer that says why it was not done",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "id",
+            "error"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "id": {
+              "$ref": "#/$defs/Id"
+            },
+            "error": {
+              "type": "object",
+              "required": [
+                "code",
+                "message"
+              ],
+              "properties": {
+                "code": {
+                  "type": "integer"
+                },
+                "message": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "from_program": {
+      "anyOf": [
+        {
+          "title": "dialog/confirm",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "id",
+            "method",
+            "params"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "method": {
+              "const": "dialog/confirm"
+            },
+            "params": {
+              "$ref": "#/$defs/Confirm"
+            },
+            "id": {
+              "$ref": "#/$defs/Id"
+            }
+          }
+        },
+        {
+          "title": "licence/ask",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "id",
+            "method",
+            "params"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "method": {
+              "const": "licence/ask"
+            },
+            "params": {
+              "$ref": "#/$defs/AskLicence"
+            },
+            "id": {
+              "$ref": "#/$defs/Id"
+            }
+          }
+        },
+        {
+          "title": "caller/ask",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "id",
+            "method",
+            "params"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "method": {
+              "const": "caller/ask"
+            },
+            "params": {
+              "$ref": "#/$defs/AskAboutCaller"
+            },
+            "id": {
+              "$ref": "#/$defs/Id"
+            }
+          }
+        },
+        {
+          "title": "file/save",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "id",
+            "method",
+            "params"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "method": {
+              "const": "file/save"
+            },
+            "params": {
+              "$ref": "#/$defs/SaveFile"
+            },
+            "id": {
+              "$ref": "#/$defs/Id"
+            }
+          }
+        },
+        {
+          "title": "toolchain/find",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "id",
+            "method",
+            "params"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "method": {
+              "const": "toolchain/find"
+            },
+            "params": {
+              "$ref": "#/$defs/FindToolchain"
+            },
+            "id": {
+              "$ref": "#/$defs/Id"
+            }
+          }
+        },
+        {
+          "title": "toolchain/install",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "id",
+            "method",
+            "params"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "method": {
+              "const": "toolchain/install"
+            },
+            "params": {
+              "$ref": "#/$defs/InstallToolchain"
+            },
+            "id": {
+              "$ref": "#/$defs/Id"
+            }
+          }
+        },
+        {
+          "title": "toolchain/lock",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "id",
+            "method",
+            "params"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "method": {
+              "const": "toolchain/lock"
+            },
+            "params": {
+              "$ref": "#/$defs/LockToolchain"
+            },
+            "id": {
+              "$ref": "#/$defs/Id"
+            }
+          }
+        },
+        {
+          "title": "project/model",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "id",
+            "method",
+            "params"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "method": {
+              "const": "project/model"
+            },
+            "params": {
+              "$ref": "#/$defs/AskModel"
+            },
+            "id": {
+              "$ref": "#/$defs/Id"
+            }
+          }
+        },
+        {
+          "title": "debug/connect",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "id",
+            "method",
+            "params"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "method": {
+              "const": "debug/connect"
+            },
+            "params": {
+              "$ref": "#/$defs/ConnectDebugger"
+            },
+            "id": {
+              "$ref": "#/$defs/Id"
+            }
+          }
+        },
+        {
+          "title": "view/set",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "method",
+            "params"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "method": {
+              "const": "view/set"
+            },
+            "params": {
+              "$ref": "#/$defs/SetView"
+            }
+          }
+        },
+        {
+          "title": "view/show",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "method",
+            "params"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "method": {
+              "const": "view/show"
+            },
+            "params": {
+              "$ref": "#/$defs/ShowView"
+            }
+          }
+        },
+        {
+          "title": "view/close",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "method",
+            "params"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "method": {
+              "const": "view/close"
+            },
+            "params": {
+              "$ref": "#/$defs/CloseView"
+            }
+          }
+        },
+        {
+          "title": "log/append",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "method",
+            "params"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "method": {
+              "const": "log/append"
+            },
+            "params": {
+              "$ref": "#/$defs/AppendLog"
+            }
+          }
+        },
+        {
+          "title": "log/mark",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "method",
+            "params"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "method": {
+              "const": "log/mark"
+            },
+            "params": {
+              "$ref": "#/$defs/MarkLog"
+            }
+          }
+        },
+        {
+          "title": "log/clear",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "method",
+            "params"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "method": {
+              "const": "log/clear"
+            },
+            "params": {
+              "$ref": "#/$defs/ClearLog"
+            }
+          }
+        },
+        {
+          "title": "notice/show",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "method",
+            "params"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "method": {
+              "const": "notice/show"
+            },
+            "params": {
+              "$ref": "#/$defs/Notice"
+            }
+          }
+        },
+        {
+          "title": "state/set",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "method",
+            "params"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "method": {
+              "const": "state/set"
+            },
+            "params": {
+              "$ref": "#/$defs/SetState"
+            }
+          }
+        },
+        {
+          "title": "conditions/set",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "method",
+            "params"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "method": {
+              "const": "conditions/set"
+            },
+            "params": {
+              "$ref": "#/$defs/SetCondition"
+            }
+          }
+        },
+        {
+          "title": "output/write",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "method",
+            "params"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "method": {
+              "const": "output/write"
+            },
+            "params": {
+              "$ref": "#/$defs/Output"
+            }
+          }
+        },
+        {
+          "title": "screen/open",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "method",
+            "params"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "method": {
+              "const": "screen/open"
+            },
+            "params": {
+              "$ref": "#/$defs/OpenScreen"
+            }
+          }
+        },
+        {
+          "title": "targets/set",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "method",
+            "params"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "method": {
+              "const": "targets/set"
+            },
+            "params": {
+              "$ref": "#/$defs/SetTargets"
+            }
+          }
+        },
+        {
+          "title": "toolchain/in_use",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "method",
+            "params"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "method": {
+              "const": "toolchain/in_use"
+            },
+            "params": {
+              "$ref": "#/$defs/UseToolchain"
+            }
+          }
+        },
+        {
+          "title": "toolchain/unlock",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "method",
+            "params"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "method": {
+              "const": "toolchain/unlock"
+            },
+            "params": {
+              "$ref": "#/$defs/UnlockToolchain"
+            }
+          }
+        },
+        {
+          "title": "run/state",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "method",
+            "params"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "method": {
+              "const": "run/state"
+            },
+            "params": {
+              "$ref": "#/$defs/RunState"
+            }
+          }
+        },
+        {
+          "title": "run/ended",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "method",
+            "params"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "method": {
+              "const": "run/ended"
+            },
+            "params": {
+              "$ref": "#/$defs/RunEnded"
+            }
+          }
+        },
+        {
+          "title": "screen/frame",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "method",
+            "params"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "method": {
+              "const": "screen/frame"
+            },
+            "params": {
+              "$ref": "#/$defs/Frame"
+            }
+          }
+        },
+        {
+          "title": "$/cancel",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "method",
+            "params"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "method": {
+              "const": "$/cancel"
+            },
+            "params": {
+              "$ref": "#/$defs/Cancel"
+            }
+          }
+        },
+        {
+          "title": "stream/open",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "method",
+            "params"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "method": {
+              "const": "stream/open"
+            },
+            "params": {
+              "$ref": "#/$defs/OpenStream"
+            }
+          }
+        },
+        {
+          "title": "stream/credit",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "method",
+            "params"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "method": {
+              "const": "stream/credit"
+            },
+            "params": {
+              "$ref": "#/$defs/StreamCredit"
+            }
+          }
+        },
+        {
+          "title": "stream/close",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "method",
+            "params"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "method": {
+              "const": "stream/close"
+            },
+            "params": {
+              "$ref": "#/$defs/CloseStream"
+            }
+          }
+        },
+        {
+          "title": "The answer to initialize",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "id",
+            "result"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "id": {
+              "$ref": "#/$defs/Id"
+            },
+            "result": {
+              "$ref": "#/$defs/Welcome"
+            }
+          }
+        },
+        {
+          "title": "The answer to view/event",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "id",
+            "result"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "id": {
+              "$ref": "#/$defs/Id"
+            },
+            "result": {
+              "$ref": "#/$defs/Outcome"
+            }
+          }
+        },
+        {
+          "title": "The answer to ping",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "id",
+            "result"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "id": {
+              "$ref": "#/$defs/Id"
+            },
+            "result": {
+              "$ref": "#/$defs/Done"
+            }
+          }
+        },
+        {
+          "title": "The answer to settings/check",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "id",
+            "result"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "id": {
+              "$ref": "#/$defs/Id"
+            },
+            "result": {
+              "$ref": "#/$defs/CheckedSetting"
+            }
+          }
+        },
+        {
+          "title": "The answer to run/prepare",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "id",
+            "result"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "id": {
+              "$ref": "#/$defs/Id"
+            },
+            "result": {
+              "$ref": "#/$defs/PreparedRun"
+            }
+          }
+        },
+        {
+          "title": "The answer to tool/plan",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "id",
+            "result"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "id": {
+              "$ref": "#/$defs/Id"
+            },
+            "result": {
+              "$ref": "#/$defs/Plan"
+            }
+          }
+        },
+        {
+          "title": "The answer to tool/call",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "id",
+            "result"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "id": {
+              "$ref": "#/$defs/Id"
+            },
+            "result": {
+              "$ref": "#/$defs/ToolAnswer"
+            }
+          }
+        },
+        {
+          "title": "The answer to tool/debug",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "id",
+            "result"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "id": {
+              "$ref": "#/$defs/Id"
+            },
+            "result": {
+              "$ref": "#/$defs/Debugged"
+            }
+          }
+        },
+        {
+          "title": "The answer to guard/connection",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "id",
+            "result"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "id": {
+              "$ref": "#/$defs/Id"
+            },
+            "result": {
+              "$ref": "#/$defs/Done"
+            }
+          }
+        },
+        {
+          "title": "The answer that says why it was not done",
+          "type": "object",
+          "required": [
+            "jsonrpc",
+            "id",
+            "error"
+          ],
+          "properties": {
+            "jsonrpc": {
+              "const": "2.0"
+            },
+            "id": {
+              "$ref": "#/$defs/Id"
+            },
+            "error": {
+              "type": "object",
+              "required": [
+                "code",
+                "message"
+              ],
+              "properties": {
+                "code": {
+                  "type": "integer"
+                },
+                "message": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

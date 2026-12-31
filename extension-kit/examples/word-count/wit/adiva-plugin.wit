@@ -1,0 +1,143 @@
+// SPDX-License-Identifier: MIT-0
+
+/// The contract between ADiva IDE and a WebAssembly plugin, version 1.2.
+///
+/// Everything a plugin can do to the outside world is an import below. Each
+/// import interface belongs to one manifest capability, and the host links only
+/// the interfaces the manifest grants: a component that imports an interface its
+/// manifest does not grant is refused before it runs.
+///
+/// There is no WASI: no clock, randomness, process environment, sockets, or
+/// filesystem beyond these functions. A component built for `wasm32-wasip2` may still
+/// import WASI interfaces (Rust's standard library does, for printing); the host
+/// satisfies those with functions that trap, so `println!` stops the call.
+///
+/// Versioning: additions within a major version only add new interfaces or
+/// functions (a plugin built against 1.0 runs on any 1.x host); anything else
+/// is a new major version, and the host refuses majors it does not know. 1.1
+/// added `environment`, 1.2 `settings`.
+package adiva:plugin@1.0.0;
+
+/// Types shared by the other interfaces. Importing it needs no capability.
+interface types {
+    /// How important a message is.
+    enum level {
+        debug,
+        info,
+        warn,
+        error,
+    }
+
+    /// Why a file operation failed.
+    enum error-kind {
+        /// The manifest does not grant the capability, or the path is one plugins
+        /// may never touch (anything inside `.git`).
+        denied,
+        /// The path is absolute, uses `..`, or resolves (through a symlink) to
+        /// somewhere outside the project folder.
+        outside-project,
+        /// The path is empty or contains a component no supported platform
+        /// accepts (`\`, `:`, a reserved device name such as `nul`, ...).
+        invalid-path,
+        /// The file, or the folder it should be written into, does not exist.
+        not-found,
+        /// The path names a folder or something else that is not a regular file.
+        not-a-file,
+        /// The file is larger than the host lets a plugin read or write.
+        too-large,
+        /// `read-file` returns text, and this file is not valid UTF-8.
+        not-utf8,
+        /// Any other I/O failure; the message says what.
+        io,
+    }
+
+    /// A failed file operation: a kind to branch on and a message for people.
+    record file-error {
+        kind: error-kind,
+        message: string,
+    }
+}
+
+/// Capability `log`: write to ADiva's log file (not shown to the user).
+interface log {
+    use types.{level};
+
+    /// Long messages are truncated.
+    log: func(level: level, message: string);
+}
+
+/// Capability `notify`: show the user a notification.
+interface notify {
+    use types.{level};
+
+    /// Queued for the UI and returns immediately; if the plugin sends faster
+    /// than the UI shows them, the excess is dropped. Long messages are
+    /// truncated.
+    notify: func(level: level, message: string);
+}
+
+/// Capability `read_project_files`: read text files in the open project.
+interface project-read {
+    use types.{file-error};
+
+    /// The name of the project folder (its last path component), for display.
+    project-root-name: func() -> string;
+
+    /// The full contents of a UTF-8 file, exactly as stored (a byte-order mark
+    /// is kept as U+FEFF). `path` is relative to the project folder and uses
+    /// `/` between components.
+    read-file: func(path: string) -> result<string, file-error>;
+}
+
+/// Capability `write_project_files`: create or replace files in the open project.
+interface project-write {
+    use types.{file-error};
+
+    /// Replace the file at `path` (relative, `/`-separated) with `contents`, or
+    /// create it; its folder must already exist. The write is atomic: the file
+    /// holds either the old or the new contents, never a mix. A symlink inside
+    /// the project is written through, never replaced.
+    write-file: func(path: string, contents: string) -> result<_, file-error>;
+}
+
+/// Capability `environment`: where ADiva keeps its folders and files, and its
+/// version. The names are those of `${adiva:NAME}` (`dataDir`, `version`, ...).
+/// A plugin sees the project folder (`projectRoot`) and no other per-use value
+/// (worktree, scratch, file); a name with no value is left out.
+interface environment {
+    /// The value of `name` (or of its `ADIVA_...` variable), if it has one.
+    get: func(name: string) -> option<string>;
+
+    /// Every name that has a value, with it.
+    %list: func() -> list<tuple<string, string>>;
+}
+
+/// Capability `settings`: what the user chose for the extension in Settings.
+interface settings {
+    /// The value of the setting `key` as JSON (`20`, `"text"`, `["a", "b"]`):
+    /// one the extension's manifest declares, or one of ADiva's that extensions
+    /// can read, such as `editor.tab_size`. Nothing for any other key. It is the
+    /// default while the user chose nothing, and never one that does not fit the
+    /// manifest.
+    get: func(key: string) -> option<string>;
+}
+
+world plugin {
+    import log;
+    import notify;
+    import project-read;
+    import project-write;
+    import environment;
+    import settings;
+
+    /// Called once after the plugin is instantiated, before any command. An
+    /// error refuses the load and is shown to the user.
+    export activate: func() -> result<_, string>;
+
+    /// Run one of the commands the manifest contributes. `id` is the command's
+    /// id from the manifest. `args` is command-specific text; for a command run
+    /// from the command palette it is the project-relative, `/`-separated path
+    /// of the file in the active editor, or empty when no file is open. The
+    /// returned text is shown to the user.
+    export run-command: func(id: string, args: string) -> result<string, string>;
+}

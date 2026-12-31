@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: MIT-0
+[extension]
+id = "com.example.word-count"
+name = "Word count"
+version = "0.1.0"
+publisher = "Example"
+description = "A palette command that counts the words of the open file."
+
+[wasm]
+entry = "extension.wasm"
+api_version = "1"
+
+[wasm.capabilities]
+read_project_files = true
+
+[[contributes.commands]]
+id = "count-words"
+title = "Count words in file"
