@@ -79,4 +79,6 @@ Please report security problems with the [private form](https://github.com/AniDe
 
 ADiva IDE is made by AD Developments and comes under the [ADiva IDE End-User Licence](LICENSES/EULA.txt). It is free to use, at work too, and its source is closed. [LICENSE.md](LICENSE.md) says which licence covers the extension kit and the wiki.
 
+The model scores in [abilities.json](abilities.json) are worked out from the public results of [LMArena](https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset) and [Epoch AI](https://epoch.ai/data), both under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
 ADiva contains software by others. `THIRD_PARTY_NOTICES.md` in every download lists it.
