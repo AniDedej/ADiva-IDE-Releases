@@ -1,0 +1,25 @@
+name: An idea or a wish
+description: Something that ADiva could do, or do better.
+labels: ["enhancement", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for your idea. You do not need to know how it could be built.
+        English and French are both fine. *Vous pouvez écrire en français.*
+
+        **Everybody can read what you send here.** Please leave out names you want to keep to yourself.
+  - type: textarea
+    id: what
+    attributes:
+      label: What would you like to do?
+      description: Tell us what you are working on, and what is hard or missing today.
+      placeholder: I work on two projects at once, and I lose track of which window is which.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What would help?
+      description: If you know another program that does it well, name it.
+      placeholder: A colour for each project in the title bar.

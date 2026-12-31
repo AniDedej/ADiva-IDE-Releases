@@ -1,0 +1,59 @@
+# ADiva opens this form by the file's name and fills in fields by their id.
+# Versions that people have installed go on doing so: never rename the file or
+# an id, and never remove one.
+name: Something does not work
+description: ADiva does the wrong thing, or nothing at all.
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for telling us. You do not need to be a developer to write this.
+        English and French are both fine. *Vous pouvez écrire en français.*
+
+        **Everybody can read what you send here.** Please leave out passwords, keys, and names you want to keep to yourself.
+  - type: textarea
+    id: what
+    attributes:
+      label: What went wrong?
+      description: Write what you saw. If there was a message, copy it. You can drop a picture here too.
+      placeholder: I press Run and nothing happens. The button turns grey.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we see it too?
+      description: What you do until it goes wrong, one step per line. If you do not know, leave this empty.
+      placeholder: |
+        1. Open a project
+        2. Press Run
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+      placeholder: My program starts.
+  - type: input
+    id: build
+    attributes:
+      label: Version of ADiva
+      description: You find it in ADiva under About ADiva IDE.
+      placeholder: 1.6.0
+  - type: input
+    id: system
+    attributes:
+      label: Your computer
+      description: The system and its version.
+      placeholder: Windows 11
+  - type: textarea
+    id: extensions
+    attributes:
+      label: Extensions
+      description: The ones that were turned on, if you think that one of them has to do with it.
+  - type: checkboxes
+    id: public
+    attributes:
+      label: Before you send it
+      options:
+        - label: I have read this page, and there is nothing private in it.
+          required: true

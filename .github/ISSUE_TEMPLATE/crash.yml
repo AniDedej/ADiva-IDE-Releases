@@ -1,0 +1,77 @@
+# ADiva opens this form by the file's name and fills in fields by their id.
+# Versions that people have installed go on doing so: never rename the file or
+# an id, and never remove one.
+name: ADiva crashed
+description: ADiva closed by itself, or stopped answering.
+labels: ["crash", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for telling us. You do not need to be a developer to write this.
+        English and French are both fine. *Vous pouvez écrire en français.*
+
+        **Everybody can read what you send here.** Please leave out passwords, keys, and names you want to keep to yourself.
+  - type: textarea
+    id: what
+    attributes:
+      label: What were you doing when it happened?
+      description: One or two sentences are enough. You can drop a picture here too.
+      placeholder: I opened a project and pressed Run. The window disappeared.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Can you make it happen again?
+      description: If you can, write what you do, one step per line. If not, leave this empty.
+      placeholder: |
+        1. Open a project
+        2. Press Run
+  - type: input
+    id: build
+    attributes:
+      label: Version of ADiva
+      description: You find it in ADiva under About ADiva IDE.
+      placeholder: 1.6.0
+  - type: input
+    id: system
+    attributes:
+      label: Your computer
+      description: The system and its version. If you know it, the graphics card too.
+      placeholder: Windows 11
+  - type: markdown
+    attributes:
+      value: |
+        ### The rest is filled in by ADiva
+
+        If you opened this page yourself, leave it empty.
+  - type: textarea
+    id: crash
+    attributes:
+      label: Crash details
+      description: Where in ADiva's code it stopped. If this says that it was shortened, the whole text is on your clipboard. Paste it here instead.
+      render: text
+  - type: textarea
+    id: events
+    attributes:
+      label: Just before the crash
+      description: Times and places in ADiva's code. Nothing of your project is in it.
+      render: text
+  - type: textarea
+    id: extensions
+    attributes:
+      label: Extensions
+      description: The ones that were turned on. You can remove any that you do not want to show.
+  - type: input
+    id: fingerprint
+    attributes:
+      label: Crash code
+      description: The same crash gets the same code, so that reports of it are found together.
+  - type: checkboxes
+    id: public
+    attributes:
+      label: Before you send it
+      options:
+        - label: I have read this page, and there is nothing private in it.
+          required: true
